@@ -800,7 +800,7 @@ const CUTE = [
 ];
 const cute = html => document.body.classList.contains("princess") ? CUTE.reduce((h, [a, b]) => h.split(a).join(b), html) : html;
 
-const PRINCESS = ["kyliejenner", "khloekardashian", ...DATA.channels.filter(c => c.region === "LA").map(c => c.channel)];
+const PRINCESS = ["kyliejenner", "khloekardashian", ...ALL_CHANNELS.filter(c => c.region).map(c => c.channel)];  // 말투 카테고리는 모두 공주풍
 const PRINCESS_SUB = {kyliejenner: "카일리처럼 말하기 ✨", khloekardashian: "클로이처럼 말하기 💗"};
 
 // ───────── 📅 오늘의 표현 · 복습 · 연속 학습 (기록은 이 휴대폰/브라우저에만) ─────────
@@ -1000,7 +1000,7 @@ const render = {
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
     if (princess && ch && this.tab !== "today")
       html = `<div class="hero"><div class="crown">👑</div><div class="name">${esc(chName(ch))}</div>
-        <div class="sub">${esc(PRINCESS_SUB[ch.channel] || "LA 걸처럼 말하기 ✨")} · 영상 ${ch.videos_analyzed}개 · 표현 ${(ch.bank || ch.everyday || []).length}개</div></div>` + html;
+        <div class="sub">${esc(PRINCESS_SUB[ch.channel] || `${(CATS.find(x => x.id === ch.region) || {name: "LA 걸"}).name}처럼 말하기 ✨`)} · 영상 ${ch.videos_analyzed}개 · 표현 ${(ch.bank || ch.everyday || []).length}개</div></div>` + html;
     $("#note").textContent = note;
     $("#list").innerHTML = cute(html);
     $("#tabs").innerHTML = cute($("#tabs").innerHTML);
