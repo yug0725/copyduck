@@ -290,6 +290,15 @@ body.princess .sh-msg.rec{color:var(--accent)}
 #cat-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
 .cat{display:flex;gap:12px;align-items:center}
 .cat-body{min-width:0;flex:1}
+.cat{position:relative;flex-wrap:wrap}
+.char-btn{background:none;border:0;padding:0;cursor:pointer;position:relative;flex:none}
+.char-btn .hi-tag{position:absolute;top:2px;right:-4px;font-size:11px;font-weight:700;background:#fff;color:#c2185b;border-radius:999px;padding:2px 7px;box-shadow:0 1px 4px rgba(200,80,130,.3)}
+.cat.talking .char-wrap{animation:talk .35s ease-in-out infinite alternate}
+@keyframes talk{to{transform:translateY(-3px) rotate(-1.5deg)}}
+.bubble{order:3;flex-basis:100%;background:#fff;border:1.5px solid #f6c1d6;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.5;position:relative;margin-top:4px}
+.bubble::before{content:"";position:absolute;top:-8px;left:40px;border:8px solid transparent;border-top:0;border-bottom-color:#f6c1d6}
+.bubble .ko{font-size:12.5px;margin-top:4px;opacity:.8}
+.bubble[hidden]{display:none}
 .medal{flex:none;width:78px;height:78px;border-radius:50%;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#fff 0 8%,transparent 30%),linear-gradient(145deg,var(--g1),var(--g2));
   border:3px solid transparent;background-clip:padding-box;position:relative;
@@ -368,9 +377,15 @@ const DATA = window.APP_DATA || {channels: [], trends: null};
 const BETA = !new URLSearchParams(location.search).has("all");
 // 🎭 말투 카테고리: 처음에 고르고, 고른 카테고리 유튜버만 보여 줌
 const CATS = [
-  {id: "LA", img: "chars/la.webp", script: "LA", g: ["#ffd3e2", "#ffb08a"], emoji: "🌴", name: "LA 걸", desc: "나른하고 귀여운 캘리포니아 말투. 카일리·클로이처럼"},
-  {id: "NY", img: "chars/ny.webp", script: "NY", g: ["#e7dcff", "#9a8bd6"], emoji: "🗽", name: "뉴욕 걸", desc: "빠르고 시크한 뉴요커 말투"},
-  {id: "SOUTH", img: "chars/south.webp", script: "Y'all", g: ["#fff0d6", "#f3a6b8"], emoji: "🌻", name: "남부 걸", desc: "“y'all~” 다정하고 느긋한 남부·텍사스 말투"},
+  {id: "LA", img: "chars/la.webp", script: "LA", g: ["#ffd3e2", "#ffb08a"], emoji: "🌴", name: "LA 걸", desc: "나른하고 귀여운 캘리포니아 말투. 카일리·클로이처럼",
+    who: "Lexi", intro: ["Hiii, I'm Lexi! I'm from LA. I'm literally obsessed with iced matcha and, like, beach days. Wanna talk like me? Let's go!",
+      "안녀엉, 난 렉시야! LA에서 왔어. 아이스 말차랑 바닷가 가는 날에 진짜 완전 빠져 있어. 나처럼 말하고 싶어? 가자!"]},
+  {id: "NY", img: "chars/ny.webp", script: "NY", g: ["#e7dcff", "#9a8bd6"], emoji: "🗽", name: "뉴욕 걸", desc: "빠르고 시크한 뉴요커 말투",
+    who: "Nina", intro: ["Hey, I'm Nina, from New York. I talk fast, I walk faster. Coffee in one hand, shopping bag in the other. Keep up, babe!",
+      "안녕, 난 니나. 뉴욕에서 왔어. 말도 빠르고 걸음은 더 빨라. 한 손엔 커피, 한 손엔 쇼핑백. 잘 따라와, 자기야!"]},
+  {id: "SOUTH", img: "chars/south.webp", script: "Y'all", g: ["#fff0d6", "#f3a6b8"], emoji: "🌻", name: "남부 걸", desc: "“y'all~” 다정하고 느긋한 남부·텍사스 말투",
+    who: "Daisy", intro: ["Well, hey y'all! I'm Daisy, from Texas. Sweet tea, sunflowers, and a whole lotta charm. Come on, darlin', let's learn together!",
+      "어머, 안녕 얘들아! 난 데이지, 텍사스에서 왔어. 스위트티랑 해바라기, 그리고 매력이 한가득. 이리 와, 같이 배우자!"]},
 ];
 const ALL_CHANNELS = DATA.channels.slice();
 CATS.forEach(c => c.channels = ALL_CHANNELS.filter(ch => ch.region === c.id));
@@ -1045,10 +1060,25 @@ function drawCats(){
     const btns = catOpen(c)
       ? `${pv ? `<button class="btn" data-catpv="${c.id}">🎧 미리 듣기</button>` : ""}<button class="btn primary" data-catgo="${c.id}">이 말투로 시작 →</button>`
       : `<button class="btn" data-catvote="${c.id}">🙋 먼저 열어 주세요</button>`;
-    return `<div class="cat ${catOpen(c) ? "" : "soon"}">${medal(c, "")}
+    return `<div class="cat ${catOpen(c) ? "" : "soon"}" data-cat="${c.id}"><button class="char-btn" data-cathi="${c.id}" aria-label="${esc(c.who)} 자기소개 듣기">${medal(c, "")}<span class="hi-tag">💬 Hi!</span></button>
+      <div class="bubble" hidden></div>
       <div class="cat-body"><div class="cat-top">${c.name}${catOpen(c) ? "" : `<span class="soon-tag">곧 열려요</span>`}</div>
       <div class="cat-desc">${esc(c.desc)}</div><div class="row">${btns}</div></div></div>`;
   }).join("");
+}
+// 💬 캐릭터 자기소개: 말풍선(영어+한국어) + 목소리 파일이 있으면 재생 (voice/la.mp3 등)
+let hiAudio = null;
+async function sayHi(id){
+  const c = CATS.find(x => x.id === id), card = document.querySelector(`.cat[data-cat="${id}"]`);
+  document.querySelectorAll("#cat-list .bubble").forEach(b => b.hidden = true);
+  if (hiAudio) { hiAudio.pause(); hiAudio = null; }
+  $("#player-close").click();
+  const bub = card.querySelector(".bubble");
+  bub.innerHTML = `<b>${esc(c.who)}</b> “${esc(c.intro[0])}”<div class="ko">${esc(c.intro[1])}</div>`;
+  bub.hidden = false;
+  const a = new Audio(`voice/${id.toLowerCase()}.mp3`);
+  a.onended = () => card.classList.remove("talking");
+  try { await a.play(); hiAudio = a; card.classList.add("talking"); } catch { /* 목소리 파일이 아직 없으면 말풍선만 */ }
 }
 function openPicker(){ drawCats(); $("#ob-pick").hidden = false; $("#ob-intro").hidden = true; $("#onboard").hidden = false; }
 function chooseCat(id){
@@ -1070,7 +1100,8 @@ function refreshCatBtn(){ if (BETA && CAT) { $("#cat-btn").innerHTML = `${medal(
 $("#cat-list").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   e.stopPropagation();
-  if (b.dataset.catgo) chooseCat(b.dataset.catgo);
+  if (b.dataset.cathi) sayHi(b.dataset.cathi);
+  else if (b.dataset.catgo) chooseCat(b.dataset.catgo);
   else if (b.dataset.catpv) { const pv = catPreview(CATS.find(c => c.id === b.dataset.catpv)); if (pv) playScene(pv.sc.video_id, pv.sc.start_sec, pv.sc.video_title, pv.sc.quote); }
   else if (b.dataset.catvote) {
     const v = loadJSON("catVotes", {}); v[b.dataset.catvote] = 1; saveJSON("catVotes", v);
