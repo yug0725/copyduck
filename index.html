@@ -106,6 +106,7 @@ body.princess .scene-thumb{border-radius:14px;box-shadow:0 3px 12px rgba(226,88,
 .pctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 .pctl[hidden]{display:none}
 #player-close{white-space:nowrap;flex:none}
+#player-wrap{z-index:55}
 .pctl .btn{padding:6px 10px;font-size:13px}
 .pctl .btn.on{outline:2px solid var(--accent);outline-offset:1px}
 .pctl .ko{font-size:12px}
@@ -279,11 +280,28 @@ body.princess .sh-msg.rec{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:14px}
 #toast[hidden]{display:none}
 .btn.bad{font-size:12px;opacity:.75}
+.cat{border:1.5px solid var(--line,#eee);border-radius:18px;padding:12px 14px;margin:10px 0;background:var(--bg,#fff)}
+.cat .cat-top{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.cat .cat-top .em{font-size:26px}
+.cat .cat-desc{font-size:13px;margin:4px 0 8px;opacity:.85}
+.cat .row{display:flex;gap:6px;flex-wrap:wrap}
+.cat.soon{opacity:.8}
+.cat .soon-tag{font-size:11px;background:#999;color:#fff;border-radius:999px;padding:2px 8px;font-weight:600}
+#cat-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
+#cat-btn img{height:28px;image-rendering:pixelated;margin:-6px 0}
+.cat{display:flex;gap:12px;align-items:center}
+.cat-char{height:96px;width:auto;flex:none;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(91,58,74,.15))}
+.cat.soon .cat-char{filter:grayscale(.35)}
+.cat-body{min-width:0;flex:1}
+.ob-char{display:block;height:110px;margin:0 auto 4px;image-rendering:pixelated;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.ob-char{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
+  <button class="btn" id="cat-btn" hidden></button>
   <a class="btn" id="fb" target="_blank" rel="noopener" hidden>💌 의견</a>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
@@ -294,10 +312,15 @@ body.princess .sh-msg.rec{color:var(--accent)}
   <div id="list"></div>
 </main>
 
-<div id="onboard" hidden><div class="ob-card">
-  <div class="crown">👑</div>
+<div id="onboard" hidden><div class="ob-card" id="ob-pick">
+  <div class="crown">🎀</div>
+  <h2>어떤 말투를 배울까요? <span class="beta">베타</span></h2>
+  <p class="ko" style="text-align:center">미리 들어 보고 마음에 드는 말투를 골라 주세요. 나중에 위쪽에서 바꿀 수 있어요.</p>
+  <div id="cat-list"></div>
+</div><div class="ob-card" id="ob-intro" hidden>
+  <img class="ob-char" id="ob-char" src="chars/la.svg" alt="">
   <h2>Princess English <span class="beta">베타</span></h2>
-  <p>LA 걸들이 <b>실제로 쓰는 영어</b>를 매일 5개씩 알려 드려요.</p>
+  <p><span id="ob-cat">LA 걸</span>들이 <b>실제로 쓰는 영어</b>를 매일 5개씩 알려 드려요.</p>
   <ol>
     <li><b>💗 장면 보기</b> 그 표현이 나오는 실제 장면 10초</li>
     <li><b>🪞 쉐도잉</b> 원본 → 내 목소리 번갈아 듣기</li>
@@ -326,7 +349,17 @@ body.princess .sh-msg.rec{color:var(--accent)}
 const DATA = window.APP_DATA || {channels: [], trends: null};
 // 🧪 베타: 'LA 걸' 카테고리만 보여 줌 (주소 끝에 ?all=1 을 붙이면 전체)
 const BETA = !new URLSearchParams(location.search).has("all");
-if (BETA) { const la = DATA.channels.filter(c => c.region === "LA"); if (la.length) DATA.channels = la; }
+// 🎭 말투 카테고리: 처음에 고르고, 고른 카테고리 유튜버만 보여 줌
+const CATS = [
+  {id: "LA", img: "chars/la.svg", emoji: "🌴", name: "LA 걸", desc: "나른하고 귀여운 캘리포니아 말투. 카일리·클로이처럼"},
+  {id: "NY", img: "chars/ny.svg", emoji: "🗽", name: "뉴욕 걸", desc: "빠르고 시크한 뉴요커 말투"},
+  {id: "SOUTH", img: "chars/south.svg", emoji: "🤠", name: "남부 걸", desc: "“y'all~” 다정하고 느긋한 남부·텍사스 말투"},
+];
+const ALL_CHANNELS = DATA.channels.slice();
+CATS.forEach(c => c.channels = ALL_CHANNELS.filter(ch => ch.region === c.id));
+const catOpen = c => c.channels.length > 0;
+let CAT = CATS.find(c => c.id === loadJSON("category", "LA") && catOpen(c)) || CATS.find(catOpen);
+if (BETA && CAT) DATA.channels = CAT.channels;
 // 베타 의견 설문 주소 (구글 설문을 만들면 여기에 넣기). 비어 있으면 의견 버튼을 숨김
 const FEEDBACK_URL = "";
 const $ = s => document.querySelector(s);
@@ -982,10 +1015,51 @@ async function reportScene(code, sent){
 }
 if (FEEDBACK_URL) { $("#fb").href = FEEDBACK_URL; $("#fb").hidden = false; }
 else $("#ob-fb").textContent = "곧 의견 보내기 버튼이 생겨요.";
-if (BETA && loadJSON("onboarded", 0) !== 1) {
-  $("#onboard").hidden = false;
-  $("#ob-go").onclick = () => { saveJSON("onboarded", 1); $("#onboard").hidden = true; };
+// 카테고리마다 미리 듣기: 시각 확인된 장면 중 가장 자주 쓰는 표현 하나
+function catPreview(c){
+  for (const ch of c.channels)
+    for (const e of (ch.bank || ch.everyday || []))
+      for (const sc of (e.scenes || [])) if (sc.checked) return {ch, e, sc};
+  return null;
 }
+function drawCats(){
+  $("#cat-list").innerHTML = CATS.map(c => {
+    const pv = catPreview(c);
+    const btns = catOpen(c)
+      ? `${pv ? `<button class="btn" data-catpv="${c.id}">🎧 미리 듣기</button>` : ""}<button class="btn primary" data-catgo="${c.id}">이 말투로 시작 →</button>`
+      : `<button class="btn" data-catvote="${c.id}">🙋 먼저 열어 주세요</button>`;
+    return `<div class="cat ${catOpen(c) ? "" : "soon"}"><img class="cat-char" src="${c.img}" alt="">
+      <div class="cat-body"><div class="cat-top"><span class="em">${c.emoji}</span>${c.name}${catOpen(c) ? "" : `<span class="soon-tag">곧 열려요</span>`}</div>
+      <div class="cat-desc">${esc(c.desc)}</div><div class="row">${btns}</div></div></div>`;
+  }).join("");
+}
+function openPicker(){ drawCats(); $("#ob-pick").hidden = false; $("#ob-intro").hidden = true; $("#onboard").hidden = false; }
+function chooseCat(id){
+  const c = CATS.find(x => x.id === id); if (!c || !catOpen(c)) return;
+  const changed = !CAT || CAT.id !== id;
+  CAT = c; saveJSON("category", id); DATA.channels = c.channels;
+  if (changed) { try { localStorage.removeItem("myChannels"); } catch {} }
+  $("#player-close").click();
+  refreshCatBtn(); render.draw();
+  if (loadJSON("onboarded", 0) !== 1) { $("#ob-cat").textContent = c.name; $("#ob-char").src = c.img; $("#ob-pick").hidden = true; $("#ob-intro").hidden = false; }
+  else $("#onboard").hidden = true;
+}
+function refreshCatBtn(){ if (BETA && CAT) { $("#cat-btn").innerHTML = `<img src="${CAT.img}" alt="">${esc(CAT.name)} ▾`; $("#cat-btn").hidden = false; } }
+$("#cat-list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.catgo) chooseCat(b.dataset.catgo);
+  else if (b.dataset.catpv) { const pv = catPreview(CATS.find(c => c.id === b.dataset.catpv)); if (pv) playScene(pv.sc.video_id, pv.sc.start_sec, pv.sc.video_title, pv.sc.quote); }
+  else if (b.dataset.catvote) {
+    const v = loadJSON("catVotes", {}); v[b.dataset.catvote] = 1; saveJSON("catVotes", v);
+    if (FEEDBACK_URL) { toast("고마워요! 설문에서 이 말투에 투표해 주세요 💌"); setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 700); }
+    else { b.textContent = "✅ 요청했어요"; b.disabled = true; toast("고마워요! 요청이 많은 말투부터 열게요 💌"); }
+  }
+});
+$("#cat-btn").onclick = openPicker;
+$("#ob-go").onclick = () => { saveJSON("onboarded", 1); $("#onboard").hidden = true; };
+refreshCatBtn();
+if (BETA && CAT && (loadJSON("onboarded", 0) !== 1 || !loadJSON("category", null))) openPicker();
 
 // ───────── 홈 화면에 추가 (앱처럼 쓰기) ─────────
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
