@@ -1066,7 +1066,7 @@ function drawCats(){
       <div class="cat-desc">${esc(c.desc)}</div><div class="row">${btns}</div></div></div>`;
   }).join("");
 }
-// 💬 캐릭터 자기소개: 말풍선(영어+한국어) + 목소리 파일이 있으면 재생 (voice/la.mp3 등)
+// 💬 캐릭터 자기소개: 말풍선(영어+한국어) + 목소리 파일이 있으면 재생 (voice/la.wav 등)
 let hiAudio = null;
 async function sayHi(id){
   const c = CATS.find(x => x.id === id), card = document.querySelector(`.cat[data-cat="${id}"]`);
@@ -1076,7 +1076,7 @@ async function sayHi(id){
   const bub = card.querySelector(".bubble");
   bub.innerHTML = `<b>${esc(c.who)}</b> “${esc(c.intro[0])}”<div class="ko">${esc(c.intro[1])}</div>`;
   bub.hidden = false;
-  const a = new Audio(`voice/${id.toLowerCase()}.mp3`);
+  const a = new Audio(`voice/${id.toLowerCase()}.wav`);
   a.onended = () => card.classList.remove("talking");
   try { await a.play(); hiAudio = a; card.classList.add("talking"); } catch { /* 목소리 파일이 아직 없으면 말풍선만 */ }
 }
