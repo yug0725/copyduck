@@ -263,11 +263,22 @@ body.princess .done-msg{background:linear-gradient(135deg,#ffe0ef,#fff0d8);color
 body.princess .scene-thumb{border:2px solid #fff;box-shadow:0 0 0 2px var(--line),0 4px 14px rgba(232,51,138,.25)}
 body.princess .scene-thumb .play{background:rgba(232,51,138,.8)}
 body.princess .sh-msg.rec{color:var(--accent)}
+#onboard{position:fixed;inset:0;z-index:50;background:rgba(40,10,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#onboard[hidden]{display:none}
+.ob-card{background:var(--card,#fff);color:var(--text,#222);border-radius:22px;max-width:420px;width:100%;padding:22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.ob-card .crown{font-size:40px;text-align:center}
+.ob-card h2{text-align:center;margin:4px 0 10px}
+.ob-card ol{padding-left:20px;line-height:1.9;margin:10px 0}
+.beta{font-size:12px;background:var(--accent,#e5487f);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:14px}
+#toast[hidden]{display:none}
+.btn.bad{font-size:12px;opacity:.75}
 </style>
 </head>
 <body>
 <header>
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
+  <a class="btn" id="fb" target="_blank" rel="noopener" hidden>💌 의견</a>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
 <main>
@@ -277,6 +288,21 @@ body.princess .sh-msg.rec{color:var(--accent)}
   <div id="list"></div>
 </main>
 
+<div id="onboard" hidden><div class="ob-card">
+  <div class="crown">👑</div>
+  <h2>Princess English <span class="beta">베타</span></h2>
+  <p>LA 걸들이 <b>실제로 쓰는 영어</b>를 매일 5개씩 알려 드려요.</p>
+  <ol>
+    <li><b>💗 장면 보기</b> 그 표현이 나오는 실제 장면 10초</li>
+    <li><b>🪞 쉐도잉</b> 원본 → 내 목소리 번갈아 듣기</li>
+    <li><b>🎤 따라 말하기</b> 발음이 얼마나 비슷한지 점수</li>
+    <li><b>💫 복습</b> 내일·3일·일주일 뒤에 다시 물어봐요</li>
+  </ol>
+  <p class="ko">기록은 이 휴대폰에만 저장돼요. 베타라서 어색한 점이 있을 수 있어요 — <span id="ob-fb">💌 의견으로 알려 주세요!</span></p>
+  <button class="btn primary wide" id="ob-go">시작하기 🎀</button>
+</div></div>
+<div id="toast" hidden></div>
+
 <div id="player-wrap">
   <div class="bar"><span id="player-title"></span><button class="btn" id="player-close">닫기</button></div>
   <div id="player-box"><div id="player"></div></div>
@@ -285,6 +311,11 @@ body.princess .sh-msg.rec{color:var(--accent)}
 <script src="data.js"></script>
 <script>
 const DATA = window.APP_DATA || {channels: [], trends: null};
+// 🧪 베타: 'LA 걸' 카테고리만 보여 줌 (주소 끝에 ?all=1 을 붙이면 전체)
+const BETA = !new URLSearchParams(location.search).has("all");
+if (BETA) { const la = DATA.channels.filter(c => c.region === "LA"); if (la.length) DATA.channels = la; }
+// 베타 의견 설문 주소 (구글 설문을 만들면 여기에 넣기). 비어 있으면 의견 버튼을 숨김
+const FEEDBACK_URL = "";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TYPE_KO = {idiom:"관용구", phrasal_verb:"구동사", spoken_expression:"구어 표현", slang:"슬랭"};
@@ -550,7 +581,8 @@ function sceneBtns(videoId, startSec, title, text, key){
   if (!videoId) return "";
   const sh = esc(JSON.stringify({video: videoId, start: +startSec || 0, title: title || "", text, key}));
   return `<button class="btn" data-play="${esc(videoId)}" data-start="${startSec}" data-title="${esc(title || "")}">▶ 장면 보기</button>
-    <button class="btn" data-shadow="${sh}">🔁 쉐도잉</button>`;
+    <button class="btn" data-shadow="${sh}">🔁 쉐도잉</button>
+    ${FEEDBACK_URL ? `<button class="btn bad" data-bad="${esc(videoId)}@${Math.round(+startSec || 0)}">🙅 장면이 안 맞아요</button>` : ""}`;
 }
 $("#player-close").onclick = () => { if (player) player.stopVideo(); $("#player-wrap").style.display = "none"; document.body.classList.remove("player-open"); };
 
@@ -637,7 +669,7 @@ const CUTE = [
 ];
 const cute = html => document.body.classList.contains("princess") ? CUTE.reduce((h, [a, b]) => h.split(a).join(b), html) : html;
 
-const PRINCESS = ["kyliejenner", "khloekardashian"];
+const PRINCESS = ["kyliejenner", "khloekardashian", ...DATA.channels.filter(c => c.region === "LA").map(c => c.channel)];
 const PRINCESS_SUB = {kyliejenner: "카일리처럼 말하기 ✨", khloekardashian: "클로이처럼 말하기 💗"};
 
 // ───────── 📅 오늘의 표현 · 복습 · 연속 학습 (기록은 이 휴대폰/브라우저에만) ─────────
@@ -661,7 +693,9 @@ function pickNew(n, exclude, learn){
   // 내 유튜버들을 번갈아 가며, 각 유튜버의 점수 높은(=자주·널리 쓰는) 표현부터
   const mine = myChannels();
   const queues = DATA.channels.filter(c => mine.includes(c.channel))
-    .map(c => (c.bank || c.everyday || []).map(e => itemKey(c.channel, e.expression)).filter(k => !learn[k] && !exclude.includes(k)));
+    .map(c => (c.bank || c.everyday || []).slice()
+      .sort((a, b) => ((b.scenes || []).length > 0) - ((a.scenes || []).length > 0))  // 장면이 있는 표현 먼저
+      .map(e => itemKey(c.channel, e.expression)).filter(k => !learn[k] && !exclude.includes(k)));
   // 같은 표현(kind of 등)은 유튜버가 달라도 한 번만
   const exprOf = k => k.slice(k.indexOf("|") + 1).toLowerCase();
   const used = new Set([...Object.keys(learn), ...exclude].map(exprOf));
@@ -801,7 +835,8 @@ const render = {
   },
   draw(){
     const ch = DATA.channels[$("#channel").value];
-    const tabs = [["today","📅 오늘"],["everyday","📘 일상 필수 표현"],["signature","⭐ 시그니처"],["trends","🔥 이번 주 트렌드"]];
+    const tabs = [["today","📅 오늘"],["everyday","📘 일상 필수 표현"],["signature","⭐ 시그니처"]];
+    if (DATA.trends) tabs.push(["trends","🔥 이번 주 트렌드"]);
     $("#channel").style.display = this.tab === "today" ? "none" : "";
     $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${k===this.tab?"on":""}" data-tab="${k}">${l}</button>`).join("");
     let html = "", note = "";
@@ -830,11 +865,11 @@ const render = {
       ? myChannels().every(c => PRINCESS.includes(c))
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
-    $("#app-title").textContent = princess ? "Princess English" : "🎧 유튜버 영어 표현";
+    $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "");
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
     if (princess && ch && this.tab !== "today")
       html = `<div class="hero"><div class="crown">👑</div><div class="name">${esc(chName(ch))}</div>
-        <div class="sub">${esc(PRINCESS_SUB[ch.channel] || "")} · 영상 ${ch.videos_analyzed}개 · 표현 ${(ch.bank || ch.everyday || []).length}개</div></div>` + html;
+        <div class="sub">${esc(PRINCESS_SUB[ch.channel] || "LA 걸처럼 말하기 ✨")} · 영상 ${ch.videos_analyzed}개 · 표현 ${(ch.bank || ch.everyday || []).length}개</div></div>` + html;
     $("#note").textContent = note;
     $("#list").innerHTML = cute(html);
     $("#tabs").innerHTML = cute($("#tabs").innerHTML);
@@ -866,10 +901,25 @@ document.addEventListener("click", e => {
     if (next.length) { saveJSON("myChannels", next); render.draw(); }
   }
   else if (t.dataset.newseen) { const s = loadJSON("seenNewest", {}); s[t.dataset.newseen] = DATA.channels.find(c => c.channel === t.dataset.newseen)?.newest_video?.id; saveJSON("seenNewest", s); render.draw(); }
+  else if (t.dataset.bad) reportScene(t.dataset.bad, t.closest(".practice")?.querySelector(".sent")?.textContent || "");
   else if (t.dataset.shadow) shadow(t);
   else if (t.dataset.sh || t.dataset.shift) shadowAction(t);
 });
 render.draw();
+
+// ───────── 🧪 베타: 첫 방문 안내 · 의견 보내기 ─────────
+function toast(msg){ const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
+async function reportScene(code, sent){
+  const text = `장면 코드 ${code} / "${sent}"`;
+  try { await navigator.clipboard.writeText(text); toast("장면 정보가 복사됐어요. 설문 칸에 붙여 넣어 주세요 🙏"); } catch { toast(text); }
+  setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 600);
+}
+if (FEEDBACK_URL) { $("#fb").href = FEEDBACK_URL; $("#fb").hidden = false; }
+else $("#ob-fb").textContent = "곧 의견 보내기 버튼이 생겨요.";
+if (BETA && loadJSON("onboarded", 0) !== 1) {
+  $("#onboard").hidden = false;
+  $("#ob-go").onclick = () => { saveJSON("onboarded", 1); $("#onboard").hidden = true; };
+}
 
 // ───────── 홈 화면에 추가 (앱처럼 쓰기) ─────────
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

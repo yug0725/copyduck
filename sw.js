@@ -1,5 +1,5 @@
 // 오프라인에서도 화면이 열리게 하는 캐시. 표현 데이터(data.js)는 항상 새 것을 먼저 받아 온다.
-const CACHE = "yte-v2";
+const CACHE = "yte-v3";
 const SHELL = ["./", "index.html", "data.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
