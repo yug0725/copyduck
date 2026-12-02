@@ -290,6 +290,12 @@ body.princess .sh-msg.rec{color:var(--accent)}
 #cat-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px}
 .cat{display:flex;gap:12px;align-items:center}
 .cat-body{min-width:0;flex:1}
+.cat.main{border-width:2px;border-color:#f3a6c8}
+.cat.main .cat-top{font-size:19px}
+.cat.sub{padding:8px 12px}
+.cat.sub .char-wrap img{height:96px}
+.cat.sub .cat-top{font-size:15px}
+.cat-more{font-size:12.5px;margin:16px 2px 2px;opacity:.75;text-align:center}
 .cat{position:relative;flex-wrap:wrap}
 .char-btn{background:none;border:0;padding:0;cursor:pointer;position:relative;flex:none}
 .char-btn .hi-tag{position:absolute;top:2px;right:-4px;font-size:11px;font-weight:700;background:#fff;color:#c2185b;border-radius:999px;padding:2px 7px;box-shadow:0 1px 4px rgba(200,80,130,.3)}
@@ -379,7 +385,10 @@ const BETA = !new URLSearchParams(location.search).has("all");
 const CATS = [
   {id: "LA", img: "chars/la.webp", script: "LA", g: ["#ffd3e2", "#ffb08a"], emoji: "🌴", name: "LA 걸", desc: "나른하고 귀여운 캘리포니아 말투. 카일리·클로이처럼",
     who: "Lexi", intro: ["Hiii, I'm Lexi! I'm from LA. I'm literally obsessed with iced matcha and, like, beach days. Wanna talk like me? Let's go!",
-      "안녀엉, 난 렉시야! LA에서 왔어. 아이스 말차랑 바닷가 가는 날에 진짜 완전 빠져 있어. 나처럼 말하고 싶어? 가자!"]},
+      "안녀엉, 난 렉시야! LA에서 왔어. 아이스 말차랑 바닷가 가는 날에 진짜 완전 빠져 있어. 나처럼 말하고 싶어? 가자!"], main: true},
+  {id: "GYARU", img: "chars/gyaru.webp", script: "Gal", g: ["#ffe0f0", "#f7b4d4"], emoji: "💅", name: "갸루", desc: "텐션 MAX 시부야 갸루 말투. 일본어 🇯🇵", main: true,
+    who: "Rinka", intro: ["やっほー！あたしリンカ、渋谷から来たよ〜！まじで毎日テンションMAXだし、ネイルもプリもガチ勢！一緒にギャル語しゃべろ〜！",
+      "얏호~! 나 린카, 시부야에서 왔어~! 진짜 매일 텐션 MAX고, 네일이랑 스티커 사진은 진심이야! 같이 갸루 말 하자~!"]},
   {id: "NY", img: "chars/ny.webp", script: "NY", g: ["#e7dcff", "#9a8bd6"], emoji: "🗽", name: "뉴욕 걸", desc: "빠르고 시크한 뉴요커 말투",
     who: "Nina", intro: ["Hey, I'm Nina, from New York. I talk fast, I walk faster. Coffee in one hand, shopping bag in the other. Keep up, babe!",
       "안녕, 난 니나. 뉴욕에서 왔어. 말도 빠르고 걸음은 더 빨라. 한 손엔 커피, 한 손엔 쇼핑백. 잘 따라와, 자기야!"]},
@@ -1055,16 +1064,19 @@ function catPreview(c){
   return null;
 }
 function drawCats(){
-  $("#cat-list").innerHTML = CATS.map(c => {
+  // 메인(LA 걸·갸루)을 위에 크게, 나머지는 '다른 말투도 있어요' 아래로
+  const card = c => {
     const pv = catPreview(c);
     const btns = catOpen(c)
       ? `${pv ? `<button class="btn" data-catpv="${c.id}">🎧 미리 듣기</button>` : ""}<button class="btn primary" data-catgo="${c.id}">이 말투로 시작 →</button>`
       : `<button class="btn" data-catvote="${c.id}">🙋 먼저 열어 주세요</button>`;
-    return `<div class="cat ${catOpen(c) ? "" : "soon"}" data-cat="${c.id}"><button class="char-btn" data-cathi="${c.id}" aria-label="${esc(c.who)} 자기소개 듣기">${medal(c, "")}<span class="hi-tag">💬 Hi!</span></button>
+    return `<div class="cat ${catOpen(c) ? "" : "soon"} ${c.main ? "main" : "sub"}" data-cat="${c.id}"><button class="char-btn" data-cathi="${c.id}" aria-label="${esc(c.who)} 자기소개 듣기">${medal(c, "")}<span class="hi-tag">💬 Hi!</span></button>
       <div class="bubble" hidden></div>
       <div class="cat-body"><div class="cat-top">${c.name}${catOpen(c) ? "" : `<span class="soon-tag">곧 열려요</span>`}</div>
       <div class="cat-desc">${esc(c.desc)}</div><div class="row">${btns}</div></div></div>`;
-  }).join("");
+  };
+  $("#cat-list").innerHTML = CATS.filter(c => c.main).map(card).join("")
+    + `<div class="cat-more">다른 말투도 있어요</div>` + CATS.filter(c => !c.main).map(card).join("");
 }
 // 💬 캐릭터 자기소개: 말풍선(영어+한국어) + 목소리 파일이 있으면 재생 (voice/la.wav 등)
 let hiAudio = null;
