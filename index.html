@@ -313,6 +313,10 @@ details.tools>summary::-webkit-details-marker{display:none}
 .stepn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#d63384;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
 .stepn.on-thumb{position:absolute;left:6px;top:6px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #player-close{min-width:56px;min-height:40px;font-size:15px}
+.ep-jumps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.ep-jumps[hidden]{display:none}
+.ep-jumps .btn{padding:6px 10px;font-size:13px;min-height:34px}
+.ep-jumps .btn.on{background:#e86ba8;color:#fff;border-color:#e86ba8}
 #dim{display:none;position:fixed;inset:0;background:rgba(30,10,25,.55);z-index:54}
 body.player-open #dim{display:block}
 .ep-open{text-align:center}
@@ -428,6 +432,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <div id="dim" aria-hidden="true"></div>
 <div id="player-wrap">
   <div class="bar"><span id="player-title"></span><button class="btn" id="player-close" aria-label="영상 닫기">✕ 닫기</button></div>
+  <div class="ep-jumps" id="ep-jumps" hidden></div>
   <div class="pctl" id="pctl" hidden>
     <button class="btn primary" id="rep">🔂 표현만 반복</button>
     <button class="btn" id="rep-back" aria-label="0.5초 앞으로">⏪</button>
@@ -604,29 +609,44 @@ function loadYT(){
 let segWatch = null;
 async function playSegment(videoId, start, end, title, keepTitle = false){
   $("#player-wrap").style.display = "block"; document.body.classList.add("player-open");
-  if (!keepTitle) { $("#player-title").textContent = title || ""; $("#pctl").hidden = true; loopTok++; }
+  if (!keepTitle) { $("#player-title").textContent = title || ""; $("#pctl").hidden = true; $("#ep-jumps").hidden = true; loopTok++; }
   await loadYT();
   clearInterval(segWatch);
   if (!player) {
     await new Promise(res => {
       player = new YT.Player("player", {videoId,
         playerVars:{start:Math.floor(start), autoplay:1, rel:0, playsinline:1},
-        events:{onReady: res}});
+        events:{onReady: res, onStateChange: onPlayerState}});
     });
   } else if (player.getVideoData?.()?.video_id === videoId) {
     player.seekTo(start, true); player.playVideo();  // 같은 영상이면 다시 불러오지 않고 바로 이동 (반복이 빠르게)
   } else {
-    player.loadVideoById({videoId, startSeconds:start});
+    player.loadVideoById({videoId, startSeconds:start});  // 다른 영상일 때만 새로 불러옴(광고는 이때만)
   }
+  segTarget = {videoId, start, end, fixed: false};
   player.setPlaybackRate?.(slow ? 0.75 : 1);
   return new Promise(res => {
     const t0 = Date.now();
+    let playing0 = 0;  // 본 영상이 목표 구간 안에서 실제로 재생되기 시작한 시각 (광고·버퍼링 시간은 안 셈)
     segWatch = setInterval(() => {
       const st = player.getPlayerState?.(), ct = player.getCurrentTime?.() || 0;
-      if (Date.now() - t0 > 400 && (ct >= end - 0.15 || st === YT.PlayerState.ENDED)) { clearInterval(segWatch); player.pauseVideo(); res(true); }
-      else if (Date.now() - t0 > (end - start) * 1000 + 15000) { clearInterval(segWatch); res(false); }
+      if (st === YT.PlayerState.PLAYING && !playing0 && ct >= start - 1.5 && ct <= end + 1) playing0 = Date.now();
+      if (playing0 && Date.now() - t0 > 400 && (ct >= end - 0.15 || st === YT.PlayerState.ENDED)) { clearInterval(segWatch); player.pauseVideo(); res(true); }
+      else if (playing0 && Date.now() - playing0 > (end - start) * 1000 + 8000) { clearInterval(segWatch); res(false); }
+      else if (!playing0 && Date.now() - t0 > 90000) { clearInterval(segWatch); res(false); }  // 광고가 길어도 90초까지는 기다림
     }, 100);
   });
+}
+// iOS 사파리: 광고가 끝나거나 버퍼링 뒤 시작 시각이 풀려 0초부터 나오는 문제 → 본 영상이 PLAYING 될 때 3초 넘게 어긋나면 한 번 더 이동
+let segTarget = null;
+function onPlayerState(e){
+  if (e.data !== YT.PlayerState.PLAYING || !segTarget) return;
+  if (player.getVideoData?.()?.video_id !== segTarget.videoId) return;  // 광고 중(다른 영상 정보)엔 건드리지 않음
+  const ct = player.getCurrentTime?.() || 0;
+  if ((ct < segTarget.start - 3 || ct > segTarget.end + 3) && !segTarget.fixed) {
+    segTarget.fixed = true;  // 같은 구간에서 무한 반복 방지
+    player.seekTo(segTarget.start, true);
+  }
 }
 // ───────── 장면 보기 + 🔂 표현 구간 반복 ─────────
 let loopTok = 0, scene = null, slow = false;
@@ -680,7 +700,8 @@ function shiftScene(d){
 $("#rep-back").onclick = () => shiftScene(-0.5);
 $("#rep-fwd").onclick = () => shiftScene(0.5);
 $("#rate").onclick = () => { slow = !slow; player?.setPlaybackRate?.(slow ? 0.75 : 1); updateCtl($("#rep").classList.contains("on")); };
-$("#player-close").onclick = () => { loopTok++; clearInterval(segWatch); if (player) player.stopVideo(); $("#player-wrap").style.display = "none"; document.body.classList.remove("player-open"); };
+// 닫기: 플레이어를 없애거나 멈추지(stop) 않고 일시정지 + 숨기기만 → 같은 영상의 다음 문장은 광고 없이 seekTo
+$("#player-close").onclick = () => { loopTok++; clearInterval(segWatch); segTarget = null; player?.pauseVideo?.(); $("#player-wrap").style.display = "none"; document.body.classList.remove("player-open"); };
 
 // ───────── 쉐도잉: 원본 듣기 → 바로 따라 말하기(녹음) → 원본과 내 목소리 번갈아 듣기 ─────────
 function loadOffsets(){ try { return JSON.parse(localStorage.getItem("shadowOffset") || "{}"); } catch { return {}; } }
@@ -1108,6 +1129,13 @@ function episodeView(){
   html += due.length ? due.map(epReviewCard).join("") : `<div class="empty small">${sentsLearned ? "오늘 복습할 문장이 없어요." : "오늘 배운 문장은 내일부터 여기에 나와요."}</div>`;
   return html;
 }
+function showEpJumps(active){
+  const {ep} = epToday(); if (!ep) return;
+  const b = (attr, label, on) => `<button class="btn${on ? " on" : ""}" ${attr}>${label}</button>`;
+  $("#ep-jumps").innerHTML = b('data-epintro="1"', "🎬 하이라이트", active === "intro")
+    + ep.sentences.map((s, i) => b(`data-epplay="${i}"`, `문장 ${i + 1}`, active === i)).join("");
+  $("#ep-jumps").hidden = false;
+}
 function epFind(key){
   const [, id, n] = key.split("|");
   for (const list of Object.values(EPS)) { const ep = list.find(e => e.episode_id === id); if (ep) return {ep, s: ep.sentences.find(s => String(s.id) === n)}; }
@@ -1270,8 +1298,11 @@ document.addEventListener("click", e => {
   else if (t.dataset.deck) deckGo(+t.dataset.deck);
   else if (t.dataset.epstart) { const {st} = epToday(); st.started = true; saveJSON("epState", st); render.deckTo = 0; render.draw(); }
   else if (t.dataset.epintro) { const {ep} = epToday(); if (ep) { playSegment(ep.youtube_id, ep.intro_clip.start_time, ep.intro_clip.end_time, ep.video_title);
-      $("#player-title").innerHTML = `<span class="listen-for">🎬 ${esc(ep.theme)}</span><span class="vt">${esc(ep.youtuber)} · 하이라이트</span>`; } }
-  else if (t.dataset.epplay) { const {ep} = epToday(), s = ep?.sentences[+t.dataset.epplay]; if (s) playScene(ep.youtube_id, s.clip_start, ep.video_title, s.full_sentence); }
+      $("#player-title").innerHTML = `<span class="listen-for">🎬 ${esc(ep.theme)}</span><span class="vt">${esc(nice(ep.youtuber))} · 하이라이트</span>`; showEpJumps("intro"); } }
+  else if (t.dataset.epplay) { const {ep} = epToday(), i = +t.dataset.epplay, s = ep?.sentences[i];
+      if (s) { playScene(ep.youtube_id, s.clip_start, ep.video_title, s.full_sentence); showEpJumps(i);
+        // 카드도 그 문장으로 넘겨 둠 (영상 닫으면 바로 따라 말하기)
+        const d = $("#deck"); if (d && t.closest("#ep-jumps")) d.scrollTo({left: i * d.clientWidth, behavior: "smooth"}); } }
   else if (t.dataset.eptip) { const b = t.closest(".practice").querySelector(".tutor-bubble.tip"); b.hidden = !b.hidden; }
   else if (t.dataset.epdone) epDoneSentence(+t.dataset.epdone);
   else if (t.dataset.epnext) { const {ep} = epToday(), list = epList(), done = loadJSON("epDone", {});
