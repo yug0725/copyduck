@@ -1,16 +1,29 @@
 {
-  "name": "유튜버 영어 표현",
-  "short_name": "영어 표현",
-  "description": "좋아하는 유튜버가 실제로 쓰는 영어 표현을 배우고 따라 말해 보세요.",
+  "name": "Princess English by 카피덕",
+  "short_name": "Princess",
+  "description": "LA 걸·갸루처럼 말하기 — 워너비 그녀들이 실제로 쓰는 말을 장면으로 배우고 따라 말해요.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7f9",
-  "theme_color": "#2f6fec",
+  "background_color": "#fff0f6",
+  "theme_color": "#ffd1e3",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

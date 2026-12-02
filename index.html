@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>유튜버 영어 표현</title>
+<title>Princess English · 카피덕</title>
 <meta name="description" content="좋아하는 유튜버가 실제로 쓰는 영어 표현을 배우고 따라 말해 보세요.">
 <meta name="theme-color" content="#2f6fec">
 <link rel="manifest" href="manifest.webmanifest">
@@ -280,6 +280,39 @@ body.princess .sh-msg.rec{color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:14px}
 #toast[hidden]{display:none}
 .btn.bad{font-size:12px;opacity:.75}
+#celebrate{position:fixed;inset:0;z-index:58;background:rgba(40,10,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#celebrate[hidden]{display:none}
+#cel-title{text-align:center;margin:6px 0}
+.byline{display:block;font-size:11px;font-family:var(--font-sans, sans-serif);letter-spacing:.5px;opacity:.7;font-weight:500}
+#app-title .byline{margin-top:-2px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;align-items:flex-start;margin:0 0 6px}
+.deck::-webkit-scrollbar{display:none}
+.deck>.card.slide{flex:0 0 100%;scroll-snap-align:start;margin:0;box-sizing:border-box}
+.deck>.card.slide.done{opacity:.8}
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px}
+.deck-nav .btn{min-width:44px;min-height:40px;font-size:20px;padding:0}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#f3c6da;display:block}
+.dots i.done{background:#e86ba8}
+.dots i.on{outline:2px solid #e86ba8;outline-offset:2px}
+.card .who{font-size:12px;opacity:.7;margin-bottom:4px}
+details.fold>summary{cursor:pointer;list-style:none;font-weight:600;font-size:14px;padding:6px 0}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:" ▾";opacity:.6}
+details.fold[open]>summary::after{content:" ▴"}
+details.fold.mini{margin:0 0 8px;font-size:13px}
+details.fold.mini>summary{font-size:13px;font-weight:500}
+.newv{display:flex;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.newv .btn{min-width:36px;padding:4px 8px}
+details.tools{margin-top:6px}
+details.tools>summary{cursor:pointer;font-size:12.5px;opacity:.75;list-style:none;padding:4px 0}
+details.tools>summary::before{content:"⋯ "}
+details.tools>summary::-webkit-details-marker{display:none}
+.practice .row.main-act{display:block}
+.practice .row.main-act .btn{width:100%;min-height:46px;font-size:16px}
+.stepn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#d63384;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
+.stepn.on-thumb{position:absolute;left:6px;top:6px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#player-close{min-width:56px;min-height:40px;font-size:15px}
 .cat{border:1.5px solid var(--line,#eee);border-radius:18px;padding:12px 14px;margin:10px 0;background:var(--bg,#fff)}
 .cat .cat-top{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
 .cat .cat-top .em{font-size:26px}
@@ -352,6 +385,7 @@ body.princess .sh-msg.rec{color:var(--accent)}
 </div><div class="ob-card" id="ob-intro" hidden>
   <div class="ob-medal" id="ob-char"></div>
   <h2>Princess English <span class="beta">베타</span></h2>
+  <div class="byline" style="text-align:center;margin:-6px 0 8px">by 카피덕 CopyDuck</div>
   <p><span id="ob-cat">LA 걸</span>들이 <b>실제로 쓰는 영어</b>를 매일 5개씩 알려 드려요.</p>
   <ol>
     <li><b>💗 장면 보기</b> 그 표현이 나오는 실제 장면 10초</li>
@@ -362,10 +396,17 @@ body.princess .sh-msg.rec{color:var(--accent)}
   <p class="ko">기록은 이 휴대폰에만 저장돼요. 베타라서 어색한 점이 있을 수 있어요 — <span id="ob-fb">💌 의견으로 알려 주세요!</span></p>
   <button class="btn primary wide" id="ob-go">시작하기 🎀</button>
 </div></div>
+<div id="celebrate" hidden><div class="ob-card">
+  <div class="ob-medal" id="cel-char"></div>
+  <h2 id="cel-title"></h2>
+  <p id="cel-body" style="text-align:center;line-height:1.8"></p>
+  <button class="btn primary wide" id="cel-share">📸 스토리용 이미지 저장·공유</button>
+  <button class="btn wide" id="cel-close" style="margin-top:8px">내일 또 만나요 💖</button>
+</div></div>
 <div id="toast" hidden></div>
 
 <div id="player-wrap">
-  <div class="bar"><span id="player-title"></span><button class="btn" id="player-close">닫기</button></div>
+  <div class="bar"><span id="player-title"></span><button class="btn" id="player-close" aria-label="영상 닫기">✕ 닫기</button></div>
   <div class="pctl" id="pctl" hidden>
     <button class="btn primary" id="rep">🔂 표현만 반복</button>
     <button class="btn" id="rep-back" aria-label="0.5초 앞으로">⏪</button>
@@ -720,25 +761,23 @@ async function shadowAction(btn){
 function sceneBtns(videoId, startSec, title, text, key){
   if (!videoId) return "";
   const sh = esc(JSON.stringify({video: videoId, start: +startSec || 0, title: title || "", text, key}));
-  return `<button class="btn" data-play="${esc(videoId)}" data-start="${startSec}" data-title="${esc(title || "")}">▶ 장면 보기</button>
-    <button class="btn" data-shadow="${sh}">🔁 쉐도잉</button>
-    ${FEEDBACK_URL ? `<button class="btn bad" data-bad="${esc(videoId)}@${Math.round(+startSec || 0)}">🙅 장면이 안 맞아요</button>` : ""}`;
+  return `<button class="btn primary step" data-shadow="${sh}"><span class="stepn">2</span>🪞 따라 말하기</button>`;
 }
-$("#player-close").onclick = () => { if (player) player.stopVideo(); $("#player-wrap").style.display = "none"; document.body.classList.remove("player-open"); };
-
 // ───────── 화면 ─────────
-function practiceBlock(label, en, ko, key, extraBtns=""){
+function practiceBlock(label, en, ko, key, primaryBtn = "", extra = ""){
+  // primaryBtn 이 있으면(장면) 그게 대표, 없으면(예문) '따라 말하기'가 대표
   const best = loadBest()[key];
+  const say = `<button class="btn" data-say="${esc(en)}" data-rate="1">🔊 듣기</button>
+      <button class="btn" data-say="${esc(en)}" data-rate="0.7">🐢 천천히</button>`;
+  const score = `<button class="btn" data-practice="${esc(en)}" data-key="${esc(key)}">🎙 발음 점수</button>`;
+  const main = primaryBtn || `<button class="btn primary" data-practice="${esc(en)}" data-key="${esc(key)}">🎙 따라 말하기</button>`;
   return `<div class="line practice">
     <div class="label">${label} ${best != null ? `<span class="badge best" data-best="${esc(key)}">최고 ${best}점</span>` : `<span class="badge best" data-best="${esc(key)}" hidden></span>`}</div>
     <div class="sent">${esc(en)}</div>
     ${ko ? `<div class="ko">${esc(ko)}</div>` : ""}
-    <div class="row" style="margin-top:8px">
-      ${extraBtns}
-      <button class="btn" data-say="${esc(en)}" data-rate="1">🔊 듣기</button>
-      <button class="btn" data-say="${esc(en)}" data-rate="0.7">🐢 천천히</button>
-      <button class="btn primary" data-practice="${esc(en)}" data-key="${esc(key)}">🎙 따라 말하기</button>
-    </div>
+    <div class="row main-act">${main}</div>
+    <details class="tools"><summary>듣기 · 천천히${primaryBtn ? " · 발음 점수" : ""}${extra ? " · 신고" : ""}</summary>
+      <div class="row">${say}${primaryBtn ? score : ""}${extra}</div></details>
     <div class="shadow"></div>
     <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
   </div>`;
@@ -749,32 +788,34 @@ function othersBlock(ch, e){
   const os = e.others || [];
   if (!os.length) return "";
   const head = PRINCESS.includes(ch.channel) ? "👸 다른 공주님들은 이렇게 말해요" : "💁 비슷한 유튜버는 이렇게 말해요";
-  return `<div class="line others">
-    <div class="label">${head} <span class="ko">· 같은 성별·나라, 나이대 가까운 순</span></div>
+  return `<details class="line others fold"><summary>${head} <span class="ko">(${os.length})</span></summary>
+    <div class="ko" style="margin:6px 0">같은 성별·나라, 나이대 가까운 순</div>
     ${os.map(o => `<div class="other-row">
       <button class="scene-thumb small" data-play="${esc(o.video_id)}" data-start="${o.start_sec}" data-title="${esc(o.video_title)}" aria-label="${esc(o.name)} 장면 보기">
         <img src="https://i.ytimg.com/vi/${esc(o.video_id)}/mqdefault.jpg" alt="" loading="lazy"><span class="play">▶</span></button>
       <div class="other-info"><div class="other-who"><b>${esc(o.name)}</b> <span class="ko">${esc(o.tag)}</span></div>
         <div class="other-quote">“${esc(o.quote)}”</div></div>
     </div>`).join("")}
-  </div>`;
+  </details>`;
 }
 
-function everydayCard(ch, e, i, footer = ""){
+function everydayCard(ch, e, i, footer = "", who = ""){
   const share = ch.corpus_size ? `<span class="badge share">원어민 유튜버 ${Math.round((e.native_share||0)*100)}% 사용</span>` : "";
-  const scenes = (e.scenes || []).slice(0, 2).map((s, k) =>
+  const bad = (s) => FEEDBACK_URL ? `<button class="btn bad" data-bad="${esc(s.video_id)}@${Math.round(+s.start_sec || 0)}">🙅 장면이 안 맞아요</button>` : "";
+  const sc = (e.scenes || []).slice(0, 2).map((s, k) =>
     practiceBlock(sceneHead(ch, s.video_id, s.start_sec, s.video_title), s.quote, "", `${ch.channel}|${e.expression}|q${k}`,
-      sceneBtns(s.video_id, s.start_sec, s.video_title, s.quote, `${ch.channel}|${e.expression}|q${k}`))
-  ).join("");
+      sceneBtns(s.video_id, s.start_sec, s.video_title, s.quote, `${ch.channel}|${e.expression}|q${k}`), bad(s)));
+  const ex = practiceBlock("✏️ 일상 예문", e.example_en, e.example_ko, `${ch.channel}|${e.expression}|ex`);
   return `<div class="card">
+    ${who ? `<div class="who">${esc(who)}</div>` : ""}
     <div class="top"><span class="expr">${i+1}. ${esc(showExpr(e.expression))}</span>
-      <span class="badge">${TYPE_KO[e.type] || esc(e.type)}</span>${share}
-      <span class="badge">${e.count}회 · 영상 ${e.video_count}개</span></div>
+      <span class="badge">${TYPE_KO[e.type] || esc(e.type)}</span>${share}</div>
     <div class="meaning">${esc(e.meaning_ko)}</div>
     <p class="nuance">${esc(e.nuance_ko)}</p>
-    ${scenes}
+    ${sc[0] || ex}
+    ${sc[1] ? `<details class="line fold"><summary>🎬 다른 장면도 보기</summary>${sc[1]}</details>` : ""}
     ${othersBlock(ch, e)}
-    ${practiceBlock("✏️ 일상 예문", e.example_en, e.example_ko, `${ch.channel}|${e.expression}|ex`)}
+    ${sc[0] ? `<details class="line fold"><summary>✏️ 일상 예문 <span class="ko">${esc(e.example_ko || "")}</span></summary>${ex}</details>` : ""}
     ${footer}
   </div>`;
 }
@@ -792,9 +833,10 @@ function sceneHead(ch, vid, start, title){
   return `<span class="scene-head">
     <button class="scene-thumb" data-play="${esc(vid)}" data-start="${start}" data-title="${esc(title || "")}" aria-label="장면 보기">
       <img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="ts">${mmss(+start || 0)}</span>
+      <span class="stepn on-thumb">1</span>
     </button>
     <span class="scene-info"><span class="scene-title">${esc(title || chName(ch) + " 영상")}</span>
-      <span class="scene-cap">🎬 ${esc(chName(ch))}가 이 장면에서 이렇게 말했어요</span></span>
+      <span class="scene-cap">👆 눌러서 ${esc(chName(ch))}의 실제 장면 보기</span></span>
   </span>`;
 }
 // 공주풍 화면에서는 이모티콘을 더 귀여운 것으로
@@ -906,29 +948,30 @@ function todayView(){
       <div><b>${learned}</b><span>배운 표현</span></div>
       <div><b>${total}</b><span>전체 표현</span></div>
     </div>
-    <div class="chips"><span class="ko">내 유튜버</span>${DATA.channels.map(c =>
-      `<button class="chip ${mine.includes(c.channel) ? "on" : ""}" data-mych="${esc(c.channel)}">${esc(chName(c))}</button>`).join("")}</div>`;
-
-  // 🆕 새 영상 알림 (처음 보는 최신 영상만)
-  const seenNew = loadJSON("seenNewest", {});
-  for (const c of DATA.channels.filter(c => mine.includes(c.channel) && c.newest_video)) {
-    if (seenNew[c.channel] === c.newest_video.id) continue;
-    const n = (c.bank || []).filter(e => (e.scenes || []).some(s => s.video_id === c.newest_video.id)).length;
-    html += `<div class="install" style="display:block">🆕 <b>${esc(chName(c))}</b> 최신 영상 「${esc(c.newest_video.title)}」${n ? ` 표현 ${n}개가 들어 있어요.` : ""}
-      <div class="row"><button class="btn" data-play="${esc(c.newest_video.id)}" data-start="0" data-title="${esc(c.newest_video.title)}">▶ 영상 보기</button>
-      <button class="btn" data-newseen="${esc(c.channel)}">확인</button></div></div>`;
-  }
+    <details class="fold mini"><summary>내 유튜버 ${mine.length}명 · 최신 영상</summary>
+    <div class="chips">${DATA.channels.map(c =>
+      `<button class="chip ${mine.includes(c.channel) ? "on" : ""}" data-mych="${esc(c.channel)}">${esc(chName(c))}</button>`).join("")}</div>
+    ${DATA.channels.filter(c => mine.includes(c.channel) && c.newest_video).map(c => {
+      const n = (c.bank || []).filter(e => (e.scenes || []).some(s => s.video_id === c.newest_video.id)).length;
+      return `<div class="newv"><button class="btn" data-play="${esc(c.newest_video.id)}" data-start="0" data-title="${esc(c.newest_video.title)}">▶</button>
+        <span><b>${esc(chName(c))}</b> 「${esc(c.newest_video.title)}」${n ? ` · 표현 ${n}개` : ""}</span></div>`; }).join("")}
+    </details>`;
 
   html += `<h2 class="sec">🆕 오늘의 새 표현 <span class="ko">${doneNew}/${plan.picks.length}</span></h2>`;
   if (!plan.picks.length) html += `<div class="empty">새 표현을 다 배웠어요! 새 영상이 분석되면 더 생깁니다.</div>`;
-  plan.picks.forEach((k, i) => {
-    const it = idx.get(k); if (!it) return;
+  const cards = plan.picks.map((k, i) => {
+    const it = idx.get(k); if (!it) return "";
     const done = learn[k]?.first === today;
     const footer = done
       ? `<div class="done-msg">✅ 오늘 익혔어요 · 내일 복습에 나와요</div>`
-      : `<button class="btn primary wide" data-seen="${esc(k)}">✅ 다 봤어요 (내일 복습)</button>`;
-    html += `<div class="label">${esc(chName(it.ch))}</div>` + everydayCard(it.ch, it.e, i, footer);
-  });
+      : `<button class="btn primary wide step" data-seen="${esc(k)}"><span class="stepn">3</span>✅ 다 봤어요 (다음 표현으로)</button>`;
+    return everydayCard(it.ch, it.e, i, footer, chName(it.ch)).replace('<div class="card">', `<div class="card slide${done ? " done" : ""}" data-i="${i}">`);
+  }).join("");
+  if (cards) html += `<div class="deck-nav"><button class="btn" data-deck="-1" aria-label="이전 표현">‹</button>
+      <span class="dots">${plan.picks.map((k, i) => `<i class="${learn[k]?.first === today ? "done" : ""}" data-dot="${i}"></i>`).join("")}</span>
+      <button class="btn" data-deck="1" aria-label="다음 표현">›</button></div>
+    <div class="deck" id="deck">${cards}</div>
+    <div class="ko" style="text-align:center;margin:-4px 0 10px">← 옆으로 넘겨서 다음 표현 →</div>`;
   if (plan.picks.length && doneNew === plan.picks.length)
     html += `<div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn" data-more="1">➕ 5개 더 배우기</button></div>`;
 
@@ -1005,7 +1048,7 @@ const render = {
       ? myChannels().every(c => PRINCESS.includes(c))
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
-    $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "");
+    $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "") + '<span class="byline">by 카피덕</span>';
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
     if (princess && ch && this.tab !== "today")
       html = `<div class="hero"><div class="crown">👑</div><div class="name">${esc(chName(ch))}</div>
@@ -1013,6 +1056,7 @@ const render = {
     $("#note").textContent = note;
     $("#list").innerHTML = cute(html);
     $("#tabs").innerHTML = cute($("#tabs").innerHTML);
+    if (this.tab === "today" && typeof deckSetup === "function") deckSetup();
   }
 };
 
@@ -1029,7 +1073,15 @@ document.addEventListener("click", e => {
       || t.closest(".practice")?.querySelector(".sent")?.textContent || "";
     playScene(t.dataset.play, +t.dataset.start, t.dataset.title, q);
   }
-  else if (t.dataset.seen) { markSeen(t.dataset.seen); render.draw(); }
+  else if (t.dataset.seen) {
+    markSeen(t.dataset.seen);
+    const {plan, learn, today} = todayPlan();
+    const left = plan.picks.findIndex(k => learn[k]?.first !== today);
+    render.deckTo = left < 0 ? plan.picks.indexOf(t.dataset.seen) : left;
+    render.draw();
+    if (left < 0) celebrate(plan);
+  }
+  else if (t.dataset.deck) deckGo(+t.dataset.deck);
   else if (t.dataset.review) { reviewItem(t.dataset.review, t.dataset.ok === "1"); render.draw(); }
   else if (t.dataset.more) {
     const {plan, learn} = todayPlan();
@@ -1046,6 +1098,57 @@ document.addEventListener("click", e => {
   else if (t.dataset.sh || t.dataset.shift) shadowAction(t);
 });
 render.draw();
+
+// ───────── 📇 오늘 탭 카드 넘기기 ─────────
+function deckIndex(){ const d = $("#deck"); return d ? Math.round(d.scrollLeft / d.clientWidth) : 0; }
+function deckGo(step){ const d = $("#deck"); if (d) d.scrollTo({left: (deckIndex() + step) * d.clientWidth, behavior: "smooth"}); }
+function deckSetup(){
+  const d = $("#deck"); if (!d) return;
+  const mark = () => document.querySelectorAll(".dots i").forEach((el, i) => el.classList.toggle("on", i === deckIndex()));
+  d.addEventListener("scroll", () => { clearTimeout(d._t); d._t = setTimeout(mark, 60); }, {passive: true});
+  // 처음엔 아직 안 한 첫 표현으로, 완료 누른 뒤엔 다음 표현으로
+  let to = render.deckTo;
+  if (to == null) { to = [...document.querySelectorAll(".dots i")].findIndex(el => !el.classList.contains("done")); if (to < 0) to = 0; }
+  d.scrollLeft = to * d.clientWidth; render.deckTo = null;
+  mark();
+}
+
+// ───────── 👑 오늘 학습 완료 축하 + 스토리용 이미지 ─────────
+function celebrate(plan){
+  const idx = bankIndex(), learn = loadJSON("learn", {}), streak = streakNow();
+  const count = {}; plan.picks.forEach(k => { const c = idx.get(k)?.ch; if (c) count[c.channel] = (count[c.channel] || 0) + 1; });
+  const top = DATA.channels.find(c => c.channel === Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0]) || DATA.channels[0];
+  const tot = (top.bank || top.everyday || []).length || 1;
+  const mineLearned = Object.keys(learn).filter(k => k.startsWith(top.channel + "|")).length;
+  const pct = Math.min(100, Math.round(mineLearned / tot * 100)), today = Math.round((count[top.channel] || 0) / tot * 100) || 1;
+  const f0 = (chName(top) || "").split(" ")[0], first = f0.charAt(0).toUpperCase() + f0.slice(1);
+  celebrate.info = {cat: CAT, streak, learned: Object.keys(learn).length, name: first, pct, today};
+  $("#cel-char").innerHTML = CAT ? medal(CAT, "big") : "👑";
+  $("#cel-title").textContent = `오늘의 ${CAT ? CAT.name : ""} 공주님 출석 완료 👑`;
+  $("#cel-body").innerHTML = `🔥 ${streak}일 연속 · 배운 표현 ${Object.keys(learn).length}개<br><b>${esc(first)} 지수 +${today}%</b> <span class="ko">(지금 ${pct}%)</span>`;
+  $("#celebrate").hidden = false;
+}
+async function storyImage(){
+  const i = celebrate.info, c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const g = c.getContext("2d"), grad = g.createLinearGradient(0, 0, 0, 1920);
+  grad.addColorStop(0, "#ffe3ef"); grad.addColorStop(1, "#ffc2dc"); g.fillStyle = grad; g.fillRect(0, 0, 1080, 1920);
+  try { await document.fonts.load('80px "Gowun Batang"'); await document.fonts.load('120px "Great Vibes"'); } catch {}
+  g.textAlign = "center"; g.fillStyle = "#7a2e52";
+  g.font = '120px "Great Vibes", cursive'; g.fillText("Princess English", 540, 230);
+  if (i.cat?.img) { const im = new Image(); im.src = i.cat.img; try { await im.decode(); const h = 900, w = im.width / im.height * h; g.drawImage(im, 540 - w / 2, 320, w, h); } catch {} }
+  g.font = 'bold 72px "Gowun Batang", serif'; g.fillText(`오늘의 ${i.cat?.name || ""} 공주님`, 540, 1340);
+  g.fillText("출석 완료 👑", 540, 1440);
+  g.font = '56px "Gowun Batang", serif'; g.fillText(`🔥 ${i.streak}일 연속 · 배운 표현 ${i.learned}개`, 540, 1580);
+  g.font = 'bold 64px "Gowun Batang", serif'; g.fillStyle = "#d63384"; g.fillText(`${i.name} 지수 +${i.today}%`, 540, 1700);
+  g.font = '40px "Gowun Batang", serif'; g.fillStyle = "#a0597d"; g.fillText("by 카피덕 · yug0725.github.io/copyduck", 540, 1840);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], "princess_today.png", {type: "image/png"});
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: "Princess English"}); return; } catch {} }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "princess_today.png"; a.click();
+  toast("스토리용 이미지를 저장했어요 💖");
+}
+$("#cel-share").onclick = storyImage;
+$("#cel-close").onclick = () => { $("#celebrate").hidden = true; };
 
 // ───────── 🧪 베타: 첫 방문 안내 · 의견 보내기 ─────────
 function toast(msg){ const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
@@ -1132,6 +1235,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   let dismissed = false; try { dismissed = localStorage.getItem("installDismissed") === "1"; } catch {}
   if (standalone || dismissed) return;
+  // 처음 들어왔을 때는 말투 고르기·안내만 보이게: 하나라도 익힌 뒤부터 홈 화면 추가 안내
+  if (loadJSON("onboarded", 0) !== 1 || !Object.keys(loadJSON("learn", {})).length) return;
   const box = $("#install");
   const close = `<button class="btn" id="install-close">닫기</button>`;
   const show = (html) => { box.innerHTML = html; box.style.display = "block";
