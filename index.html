@@ -313,6 +313,23 @@ details.tools>summary::-webkit-details-marker{display:none}
 .stepn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#d63384;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
 .stepn.on-thumb{position:absolute;left:6px;top:6px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #player-close{min-width:56px;min-height:40px;font-size:15px}
+.ep-mini{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
+.ep-mini-thumb{position:relative;border:0;padding:0;background:none;width:120px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer}
+.ep-mini-thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.ep-mini-thumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(214,51,132,.9);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.ep-mini-txt{min-width:0}
+.ep-theme-s{font-weight:700;font-size:15.5px;margin:2px 0}
+.linkish{background:none;border:0;padding:0;color:#d63384;font-size:13px;cursor:pointer;text-decoration:underline}
+.deck-nav .btn[disabled]{opacity:.35}
+.fb-btn{font-size:12.5px;padding:6px 10px;white-space:nowrap}
+.cel-theme{font-weight:700;margin-bottom:6px}
+.cel-sents{text-align:left;margin:6px 0 10px;padding-left:22px;font-family:"Playfair Display",Georgia,serif;font-size:15px;line-height:1.45}
+.cel-sents li{margin:4px 0}
+.cel-sents .ko{display:block;font-family:inherit;font-size:12px}
+.cel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cel-notify{display:block;text-align:center;margin-top:8px;text-decoration:none}
+.cel-notify[hidden]{display:none}
+#celebrate .ob-card{max-height:92vh;overflow:auto}
 .ep-jumps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
 .ep-jumps[hidden]{display:none}
 .ep-jumps .btn{padding:6px 10px;font-size:13px;min-height:34px}
@@ -390,7 +407,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <header>
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
   <button class="btn" id="cat-btn" hidden></button>
-  <a class="btn" id="fb" target="_blank" rel="noopener" hidden>💌 의견</a>
+  <a class="btn fb-btn" id="fb" target="_blank" rel="noopener" href="#">💌 피드백·오류 신고</a>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
 <main>
@@ -423,8 +440,9 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <div class="ob-medal" id="cel-char"></div>
   <h2 id="cel-title"></h2>
   <p id="cel-body" style="text-align:center;line-height:1.8"></p>
-  <button class="btn primary wide" id="cel-share">📸 스토리용 이미지 저장·공유</button>
-  <button class="btn wide" id="cel-copy" style="margin-top:8px">📋 이미지 복사</button>
+  <button class="btn primary wide" id="cel-share">📸 인스타 스토리용 이미지 저장·공유</button>
+  <div class="row cel-row"><button class="btn" id="cel-copy">📋 이미지 복사</button><button class="btn" id="cel-link">🔗 링크 복사</button></div>
+  <a class="btn wide cel-notify" id="cel-notify" target="_blank" rel="noopener" hidden></a>
   <button class="btn wide" id="cel-close" style="margin-top:8px">내일 또 만나요 💖</button>
 </div></div>
 <div id="toast" hidden></div>
@@ -454,7 +472,7 @@ const CATS = [
   {id: "LA", img: "chars/la.webp", script: "LA", g: ["#ffd3e2", "#ffb08a"], emoji: "🌴", name: "LA 걸", desc: "나른하고 귀여운 캘리포니아 말투. 카일리·클로이처럼",
     who: "Lexi", intro: ["Hiii, I'm Lexi! I'm from LA. I'm literally obsessed with iced matcha and, like, beach days. Wanna talk like me? Let's go!",
       "안녀엉, 난 렉시야! LA에서 왔어. 아이스 말차랑 바닷가 가는 날에 진짜 완전 빠져 있어. 나처럼 말하고 싶어? 가자!"], main: true},
-  {id: "GYARU", img: "chars/gyaru.webp", script: "Gal", g: ["#ffe0f0", "#f7b4d4"], emoji: "💅", name: "갸루", desc: "텐션 MAX 시부야 갸루 말투. 일본어 🇯🇵", main: true,
+  {id: "GYARU", betaHidden: true, img: "chars/gyaru.webp", script: "Gal", g: ["#ffe0f0", "#f7b4d4"], emoji: "💅", name: "갸루", desc: "텐션 MAX 시부야 갸루 말투. 일본어 🇯🇵", main: true,
     who: "Rinka", intro: ["やっほー！あたしリンカ、渋谷から来たよ〜！まじで毎日テンションMAXだし、ネイルもプリもガチ勢！一緒にギャル語しゃべろ〜！",
       "얏호~! 나 린카, 시부야에서 왔어~! 진짜 매일 텐션 MAX고, 네일이랑 스티커 사진은 진심이야! 같이 갸루 말 하자~!"]},
   {id: "NY", img: "chars/ny.webp", script: "NY", g: ["#e7dcff", "#9a8bd6"], emoji: "🗽", name: "뉴욕 걸", desc: "빠르고 시크한 뉴요커 말투",
@@ -470,7 +488,10 @@ const catOpen = c => c.channels.length > 0;
 let CAT = CATS.find(c => c.id === loadJSON("category", "LA") && catOpen(c)) || CATS.find(catOpen);
 if (BETA && CAT) DATA.channels = CAT.channels;
 // 베타 의견 설문 주소 (구글 설문을 만들면 여기에 넣기). 비어 있으면 의견 버튼을 숨김
-const FEEDBACK_URL = "";
+const FEEDBACK_URL = "";   // 💌 베타 피드백 구글폼 주소 (예: "https://forms.gle/...") — 비어 있으면 버튼을 눌렀을 때 '곧 열려요' 안내
+const NOTIFY_URL = "";     // 🔔 새 에피소드·오픈 알림 받기 (인스타 계정 또는 카카오 오픈채팅 주소) — 비어 있으면 완료 카드에 버튼 안 보임
+const NOTIFY_LABEL = "🔔 새 에피소드·오픈 알림 받기";
+const SITE_URL = "https://yug0725.github.io/copyduck/";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TYPE_KO = {idiom:"관용구", phrasal_verb:"구동사", spoken_expression:"구어 표현", slang:"슬랭"};
@@ -847,22 +868,31 @@ function othersBlock(ch, e){
 function everydayCard(ch, e, i, footer = "", who = ""){
   const share = ch.corpus_size ? `<span class="badge share">원어민 유튜버 ${Math.round((e.native_share||0)*100)}% 사용</span>` : "";
   const bad = (s) => FEEDBACK_URL ? `<button class="btn bad" data-bad="${esc(s.video_id)}@${Math.round(+s.start_sec || 0)}">🙅 장면이 안 맞아요</button>` : "";
-  const sc = (e.scenes || []).slice(0, 2).map((s, k) =>
-    practiceBlock(sceneHead(ch, s.video_id, s.start_sec, s.video_title), s.quote, "", `${ch.channel}|${e.expression}|q${k}`,
-      sceneBtns(s.video_id, s.start_sec, s.video_title, s.quote, `${ch.channel}|${e.expression}|q${k}`), bad(s)));
-  const ex = practiceBlock("✏️ 일상 예문", e.example_en, e.example_ko, `${ch.channel}|${e.expression}|ex`);
+  const block = (s, k) => stepBlock({sentence: s.quote, chunk: chunkIn(s.quote, e), key: `${ch.channel}|${e.expression}|q${k}`,
+    step1: `data-play="${esc(s.video_id)}" data-start="${s.start_sec}" data-title="${esc(s.video_title || "")}"`,
+    step1Label: `${nice(chName(ch)).split(" ")[0]}의 원본 듣기`, tip: k === 0 ? e.nuance_ko : "", tipLabel: "뉘앙스 꿀팁", extra: bad(s)});
+  const sc = (e.scenes || []).slice(0, 2);
+  const ex = stepBlock({sentence: e.example_en, korean: e.example_ko, chunk: chunkIn(e.example_en, e), key: `${ch.channel}|${e.expression}|ex`,
+    tip: sc.length ? "" : e.nuance_ko, tipLabel: "뉘앙스 꿀팁"});
   return `<div class="card">
     ${who ? `<div class="who">${esc(who)}</div>` : ""}
     <div class="top"><span class="expr">${i+1}. ${esc(showExpr(e.expression))}</span>
       <span class="badge">${TYPE_KO[e.type] || esc(e.type)}</span>${share}</div>
     <div class="meaning">${esc(e.meaning_ko)}</div>
-    <p class="nuance">${esc(e.nuance_ko)}</p>
-    ${sc[0] || ex}
-    ${sc[1] ? `<details class="line fold"><summary>🎬 다른 장면도 보기</summary>${sc[1]}</details>` : ""}
+    ${sc[0] ? block(sc[0], 0) : ex}
+    ${sc[1] ? `<details class="line fold"><summary>🎬 다른 장면도 보기</summary>${block(sc[1], 1)}</details>` : ""}
     ${othersBlock(ch, e)}
     ${sc[0] ? `<details class="line fold"><summary>✏️ 일상 예문 <span class="ko">${esc(e.example_ko || "")}</span></summary>${ex}</details>` : ""}
     ${footer}
   </div>`;
+}
+// 문장 속에서 표현이 실제로 쓰인 부분(강조용): 사전식 표기(sth·one's)라 그대로 없으면 앞 단어들로 찾기
+function chunkIn(sentence, e){
+  const low = sentence.toLowerCase(), ex = e.expression.toLowerCase();
+  if (low.includes(ex)) return e.expression;
+  const head = ex.split(/\s+/).filter(w => !["sth", "sb", "something", "someone", "one's"].includes(w));
+  for (let n = head.length; n > 0; n--) { const part = head.slice(0, n).join(" "); if (low.includes(part)) return part; }
+  return "";
 }
 
 // 사전식 표기(sth/sb)를 읽기 쉽게: figure out sth → figure out ~
@@ -1075,59 +1105,69 @@ function episodeView(){
     </div>`;
   const thumb = `https://i.ytimg.com/vi/${esc(ep.youtube_id)}/mqdefault.jpg`;
   const isDone = !!done[ep.episode_id] && done[ep.episode_id].day === dayNum();
+  // 오늘의 에피소드 머리: 작게 (누르면 하이라이트) — 시작 버튼 없이 바로 문장 1
+  html += `<div class="ep-mini">
+      <button class="ep-mini-thumb" data-epintro="1" aria-label="하이라이트 보기"><img src="${thumb}" alt=""><span class="play">▶</span></button>
+      <div class="ep-mini-txt"><div class="who">오늘의 에피소드 · ${esc(nice(ep.youtuber))}</div>
+        <div class="ep-theme-s">${esc(ep.theme)}</div>
+        <button class="linkish" data-epintro="1">▶ 하이라이트 ${Math.round(ep.intro_clip.end_time - ep.intro_clip.start_time)}초 보기</button></div>
+    </div>`;
   if (isDone) {
     html += `<div class="card ep-open">
-      <div class="ep-theme">${esc(ep.theme)}</div>
-      <div class="ep-done">오늘 에피소드 완료 👑<br><b>${esc(REGION_KO[CAT.id] || "")} 공주 지수 ${done[ep.episode_id].pct}%</b></div>
-      <div class="row"><button class="btn primary" data-epnext="1">💖 다음 에피소드 미리 하기</button></div></div>`;
-  } else if (!st.started) {
-    html += `<div class="card ep-open">
-      <div class="who">오늘의 에피소드 · ${esc(nice(ep.youtuber))}</div>
-      <div class="ep-theme">${esc(ep.theme)}</div>
-      <button class="ep-thumb" data-epintro="1" aria-label="하이라이트 보기"><img src="${thumb}" alt=""><span class="play">▶</span>
-        <span class="ts">하이라이트 ${Math.round(ep.intro_clip.end_time - ep.intro_clip.start_time)}초</span></button>
-      <div class="ep-title">「${esc(ep.video_title)}」</div>
-      <div class="tutor-bubble">${tutorImg()}<div><b>${esc(ep.tutor)}</b> ${esc(pick(TUTOR_VOICE[ep.tutor]?.hi || ["Hey"]))}! 오늘은 ${esc(nice(ep.youtuber))} 영상에서 진짜 쓰는 문장 3개 배워보자 💅 먼저 분위기부터 봐봐~</div></div>
-      <div class="row"><button class="btn" data-epintro="1">▶ 하이라이트 보기</button>
-        <button class="btn primary" data-epstart="1">이 에피소드 시작하기 →</button></div></div>`;
+      <div class="ep-done">오늘의 공주 영어 완료 👑<br><b>${esc(REGION_KO[CAT.id] || "")} 공주 지수 ${done[ep.episode_id].pct}%</b></div>
+      <div class="row" style="justify-content:center"><button class="btn" data-epresult="1">🎀 결과 카드 다시 보기</button>
+        <button class="btn primary" data-epnext="1">💖 다음 에피소드 미리 하기</button></div></div>`;
   } else {
-    const cards = ep.sentences.map((s, i) => {
-      const key = `ep|${ep.episode_id}|${s.id}`, ok = st.done[s.id] !== undefined;
-      const ch = DATA.channels.find(c => c.channel === ep.channel), item = bankItem(ch, s.expression);
-      return `<div class="card slide sent-card${ok ? " done" : ""}" data-i="${i}">
-        <div class="who">문장 ${i + 1}/3 · ${esc(ep.theme)}</div>
-        <div class="practice">
-          <div class="big-sent">${epHighlight(s)}</div>
-          <div class="ko">${esc(s.korean)}</div>
-          <div class="steps">
-            <button class="btn step" data-epplay="${i}"><span class="stepn">1</span>🎧 ${esc(nice(ep.youtuber).split(" ")[0])}의 원본 듣기</button>
-            <button class="btn step" data-eptip="${i}"><span class="stepn">2</span>💬 ${esc(ep.tutor)}의 억양 꿀팁</button>
-            <button class="btn primary step" data-practice="${esc(s.full_sentence)}" data-key="${esc(key)}" data-tutor="${i}"><span class="stepn">3</span>🎤 내 목소리로 따라 말하기</button>
-          </div>
-          <div class="tutor-bubble tip" hidden>${tutorImg()}<div><b>${esc(ep.tutor)}</b> ${esc(s.tutor_tip)}</div></div>
-          <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
-          <details class="tools"><summary>읽어 주기 · 천천히</summary><div class="row">
-            <button class="btn" data-say="${esc(s.full_sentence)}" data-rate="1">🔊 듣기</button>
-            <button class="btn" data-say="${esc(s.full_sentence)}" data-rate="0.7">🐢 천천히</button></div></details>
-        </div>
+    const total = ep.sentences.length;
+    let i = Number.isInteger(st.cur) ? st.cur : ep.sentences.findIndex(s => st.done[s.id] === undefined);
+    if (i < 0 || i >= total) i = 0;
+    const s = ep.sentences[i], key = `ep|${ep.episode_id}|${s.id}`, ok = st.done[s.id] !== undefined;
+    const ch = DATA.channels.find(c => c.channel === ep.channel), item = bankItem(ch, s.expression);
+    html += `<div class="deck-nav">
+        <button class="btn" data-epgo="-1" aria-label="이전 문장" ${i === 0 ? "disabled" : ""}>‹</button>
+        <span class="dots">${ep.sentences.map((x, k) => `<i class="${st.done[x.id] !== undefined ? "done" : ""}${k === i ? " on" : ""}"></i>`).join("")}</span>
+        <span class="ko">문장 ${i + 1}/${total}</span>
+        <button class="btn" data-epgo="1" aria-label="다음 문장" ${i === total - 1 ? "disabled" : ""}>›</button></div>
+      <div class="card sent-card${ok ? " done" : ""}" id="ep-card">
+        ${stepBlock({sentence: s.full_sentence, chunk: s.key_chunk, korean: s.korean, key,
+          step1: `data-epplay="${i}"`, step1Label: `${nice(ep.youtuber).split(" ")[0]}의 원본 듣기`,
+          tipWho: ep.tutor, tipLabel: `${ep.tutor}의 억양 꿀팁`, tip: s.tutor_tip, tutorIdx: i})}
         ${item ? `<details class="line fold"><summary>📖 '${esc(s.key_chunk)}' 뜻 더 보기</summary>
           <div class="meaning">${esc(item.meaning_ko)}</div><p class="nuance">${esc(item.nuance_ko)}</p></details>` : ""}
         ${item ? othersBlock(ch, item) : ""}
-        ${ok ? `<div class="done-msg">✅ 완료 · 내일 복습에 나와요</div>` : `<button class="btn primary wide step" data-epdone="${s.id}">✅ 이 문장 완료 →</button>`}
-      </div>`;
-    }).join("");
-    html += `<div class="ep-head">${esc(ep.theme)} <span class="ko">· ${esc(nice(ep.youtuber))}</span>
-        <button class="btn" data-epintro="1">▶ 하이라이트</button></div>
-      <div class="deck-nav"><button class="btn" data-deck="-1" aria-label="이전 문장">‹</button>
-      <span class="dots">${ep.sentences.map(s => `<i class="${st.done[s.id] !== undefined ? "done" : ""}"></i>`).join("")}</span>
-      <button class="btn" data-deck="1" aria-label="다음 문장">›</button></div>
-      <div class="deck" id="deck">${cards}</div>`;
+        ${ok ? `<div class="done-msg">✅ 완료 · 내일 복습에 나와요</div>` : `<button class="btn primary wide step" data-epdone="${s.id}">✅ 이 문장 완료 ${i < total - 1 ? "→ 다음 문장" : "→ 오늘 끝!"}</button>`}
+      </div>
+      <div class="ko" style="text-align:center;margin:-4px 0 10px">← 옆으로 밀어서 이전·다음 문장 →</div>`;
   }
   // 복습: 지난 에피소드 문장 (하루·3일·일주일 뒤)
   const due = Object.entries(learn).filter(([k, v]) => k.startsWith("ep|") && v.due <= dayNum() && v.last !== dayNum()).map(([k]) => k);
   html += `<h2 class="sec">🔁 복습 <span class="ko">${due.length}문장</span></h2>`;
   html += due.length ? due.map(epReviewCard).join("") : `<div class="empty small">${sentsLearned ? "오늘 복습할 문장이 없어요." : "오늘 배운 문장은 내일부터 여기에 나와요."}</div>`;
   return html;
+}
+// 공통 학습 블록: 오늘·시그니처·표현 사전 모두 같은 모양 [1 🎧 원본 듣기 / 2 💬 꿀팁 / 3 🎤 따라 말하기]
+function hlText(sentence, chunk){
+  const c = (chunk || "").trim(), i = c ? sentence.toLowerCase().indexOf(c.toLowerCase()) : -1;
+  if (i < 0) return esc(sentence);
+  return esc(sentence.slice(0, i)) + `<mark class="chunk">${esc(sentence.slice(i, i + c.length))}</mark>` + esc(sentence.slice(i + c.length));
+}
+function stepBlock(o){
+  const tutor = o.tipWho || (CAT ? CAT.who : "");
+  return `<div class="practice">
+    ${o.head || ""}
+    <div class="big-sent">${hlText(o.sentence, o.chunk)}</div>
+    ${o.korean ? `<div class="ko">${esc(o.korean)}</div>` : ""}
+    <div class="steps">
+      ${o.step1 ? `<button class="btn step" ${o.step1}><span class="stepn">1</span>🎧 ${esc(o.step1Label || "원본 듣기")}</button>` : ""}
+      ${o.tip ? `<button class="btn step" data-eptip="1"><span class="stepn">${o.step1 ? 2 : 1}</span>💬 ${esc(o.tipLabel || tutor + "의 꿀팁")}</button>` : ""}
+      <button class="btn primary step" data-practice="${esc(o.sentence)}" data-key="${esc(o.key)}"${o.tutorIdx != null ? ` data-tutor="${o.tutorIdx}"` : ""}><span class="stepn">${1 + !!o.step1 + !!o.tip}</span>🎤 내 목소리로 따라 말하기</button>
+    </div>
+    ${o.tip ? `<div class="tutor-bubble tip" hidden>${tutorImg()}<div><b>${esc(tutor)}</b> ${esc(o.tip)}</div></div>` : ""}
+    <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
+    <details class="tools"><summary>읽어 주기 · 천천히${o.extra ? " · 신고" : ""}</summary><div class="row">
+      <button class="btn" data-say="${esc(o.sentence)}" data-rate="1">🔊 듣기</button>
+      <button class="btn" data-say="${esc(o.sentence)}" data-rate="0.7">🐢 천천히</button>${o.extra || ""}</div></details>
+  </div>`;
 }
 function showEpJumps(active){
   const {ep} = epToday(); if (!ep) return;
@@ -1174,12 +1214,30 @@ function epPractice(btn, best, target){
   const msg = best ? tutorFeedback(best, target, s, ep.tutor) : `${pick((TUTOR_VOICE[ep.tutor] || TUTOR_VOICE.Lexi).hi)}, 목소리가 안 들렸어 🥺 마이크 허용하고 다시 해줘!`;
   return `<div class="tutor-bubble">${tutorImg()}<div><b>${esc(ep.tutor)}</b> ${msg}</div></div>`;
 }
+function epGo(step){
+  const {st, ep} = epToday(); if (!ep) return;
+  const cur = Number.isInteger(st.cur) ? st.cur : Math.max(0, ep.sentences.findIndex(s => st.done[s.id] === undefined));
+  const nx = Math.max(0, Math.min(ep.sentences.length - 1, cur + step));
+  if (nx === cur) return;
+  st.cur = nx; saveJSON("epState", st); render.draw();
+  $("#ep-card")?.scrollIntoView({block: "nearest"});
+}
+function epSwipe(){
+  const c = $("#ep-card"); if (!c) return;
+  let x0 = null, y0 = 0;
+  c.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+  c.addEventListener("touchend", e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) epGo(dx < 0 ? 1 : -1);
+  }, {passive: true});
+}
 function epDoneSentence(id){
   const {st, ep, done} = epToday(); if (!ep) return;
-  st.done[id] = (st.scores || {})[id] ?? null; saveJSON("epState", st);
+  st.done[id] = (st.scores || {})[id] ?? null;
   markSeen(`ep|${ep.episode_id}|${id}`);
   const left = ep.sentences.findIndex(s => st.done[s.id] === undefined);
-  render.deckTo = left < 0 ? ep.sentences.length - 1 : left;
+  st.cur = left < 0 ? ep.sentences.length - 1 : left; saveJSON("epState", st);
   if (left < 0) {
     const sc = Object.values(st.scores || {}).filter(x => x > 0);
     const pct = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : 80;
@@ -1190,11 +1248,16 @@ function epDoneSentence(id){
 function epCelebrate(ep, pct){
   const learn = loadJSON("learn", {}), streak = streakNow(), region = REGION_KO[CAT?.id] || "";
   const sents = Object.keys(learn).filter(k => k.startsWith("ep|")).length;
-  celebrate.info = {cat: CAT, streak, learned: sents, unit: "문장", title1: `오늘의 ${region} 공주 지수`, title2: `${pct}% 👑`, line: ep.theme};
+  celebrate.info = {cat: CAT, streak, learned: sents, unit: "문장", title1: "오늘의 공주 영어", title2: "완료 👑",
+    line: `${region} 공주 지수 ${pct}%`, sents: ep.sentences.map(x => x.full_sentence), theme: ep.theme};
   $("#cel-char").innerHTML = CAT ? medal(CAT, "big") : "👑";
-  $("#cel-title").textContent = `오늘의 ${region} 공주 지수 ${pct}% 👑`;
+  $("#cel-title").textContent = "오늘의 공주 영어 완료 👑";
   const v = TUTOR_VOICE[ep.tutor] || TUTOR_VOICE.Lexi;
-  $("#cel-body").innerHTML = `${esc(ep.theme)}<br>🔥 ${streak}일 연속 · 배운 문장 ${sents}개<br><span class="ko">${esc(ep.tutor)}: ${esc(pick(v.praise))}</span>`;
+  $("#cel-body").innerHTML = `<div class="cel-theme">${esc(ep.theme)}</div>
+    <ol class="cel-sents">${ep.sentences.map(x => `<li>${hlText(x.full_sentence, x.key_chunk)}<span class="ko">${esc(x.korean)}</span></li>`).join("")}</ol>
+    <div>🔥 <b>${streak}일 연속</b> · 배운 문장 ${sents}개 · ${esc(region)} 공주 지수 <b>${pct}%</b></div>
+    <div class="ko" style="margin-top:4px">${esc(ep.tutor)}: ${esc(pick(v.praise))}</div>`;
+  $("#cel-notify").hidden = !NOTIFY_URL;
   $("#celebrate").hidden = false;
 }
 
@@ -1202,9 +1265,9 @@ function signatureCard(ch, s, i){
   return `<div class="card">
     <div class="top"><span class="expr">${i+1}. ${esc(s.phrase)}</span>${s.learnable ? "" : `<span class="badge">말버릇 (따라 쓰기 비추천)</span>`}</div>
     <div class="meaning">${esc(s.meaning_ko)}</div>
-    <p class="nuance">${esc(s.why_ko)}</p>
-    ${practiceBlock(s.video_id ? sceneHead(ch, s.video_id, s.start_sec, videoTitle(ch, s.video_id)) : `🎬 ${esc(chName(ch))}의 실제 대사`, s.example_en, "", `${ch.channel}|sig|${s.phrase}`,
-      sceneBtns(s.video_id, s.start_sec, "", s.example_en, `${ch.channel}|sig|${s.phrase}`))}
+    ${stepBlock({sentence: s.example_en, chunk: s.phrase, key: `${ch.channel}|sig|${s.phrase}`,
+      step1: s.video_id ? `data-play="${esc(s.video_id)}" data-start="${s.start_sec}" data-title="${esc(videoTitle(ch, s.video_id))}"` : "",
+      step1Label: `${nice(chName(ch)).split(" ")[0]}의 원본 듣기`, tip: s.why_ko, tipLabel: "왜 이 말버릇일까?"})}
   </div>`;
 }
 
@@ -1270,7 +1333,7 @@ const render = {
     $("#note").textContent = note;
     $("#list").innerHTML = cute(html);
     $("#tabs").innerHTML = cute($("#tabs").innerHTML);
-    if (this.tab === "today" && typeof deckSetup === "function") deckSetup();
+    if (this.tab === "today" && typeof deckSetup === "function") { deckSetup(); epSwipe(); }
   }
 };
 
@@ -1284,7 +1347,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.play) {
     // 이 장면에서 들어야 할 문장을 플레이어 위에 보여 줌
     const q = t.closest(".other-row")?.querySelector(".other-quote")?.textContent.replace(/^“|”$/g, "")
-      || t.closest(".practice")?.querySelector(".sent")?.textContent || "";
+      || t.closest(".practice")?.querySelector(".big-sent, .sent")?.textContent || "";
     playScene(t.dataset.play, +t.dataset.start, t.dataset.title, q);
   }
   else if (t.dataset.seen) {
@@ -1301,10 +1364,12 @@ document.addEventListener("click", e => {
       $("#player-title").innerHTML = `<span class="listen-for">🎬 ${esc(ep.theme)}</span><span class="vt">${esc(nice(ep.youtuber))} · 하이라이트</span>`; showEpJumps("intro"); } }
   else if (t.dataset.epplay) { const {ep} = epToday(), i = +t.dataset.epplay, s = ep?.sentences[i];
       if (s) { playScene(ep.youtube_id, s.clip_start, ep.video_title, s.full_sentence); showEpJumps(i);
-        // 카드도 그 문장으로 넘겨 둠 (영상 닫으면 바로 따라 말하기)
-        const d = $("#deck"); if (d && t.closest("#ep-jumps")) d.scrollTo({left: i * d.clientWidth, behavior: "smooth"}); } }
+        // 카드도 그 문장으로 바꿔 둠 (영상 닫으면 바로 따라 말하기)
+        const {st} = epToday(); if (st.cur !== i) { st.cur = i; saveJSON("epState", st); render.draw(); } } }
   else if (t.dataset.eptip) { const b = t.closest(".practice").querySelector(".tutor-bubble.tip"); b.hidden = !b.hidden; }
   else if (t.dataset.epdone) epDoneSentence(+t.dataset.epdone);
+  else if (t.dataset.epgo) epGo(+t.dataset.epgo);
+  else if (t.dataset.epresult) { const {ep, done} = epToday(); if (ep) epCelebrate(ep, done[ep.episode_id]?.pct || 80); }
   else if (t.dataset.epnext) { const {ep} = epToday(), list = epList(), done = loadJSON("epDone", {});
       const nx = list.find(e => !done[e.episode_id] && e.episode_id !== ep?.episode_id);
       if (nx) { saveJSON("epState", {day: dayNum(), cat: CAT.id, id: nx.episode_id, started: false, done: {}}); render.draw(); } else toast("이 말투의 에피소드를 다 끝냈어요 👑"); }
@@ -1361,12 +1426,23 @@ async function storyImage(){
   try { await document.fonts.load('80px "Gowun Batang"'); await document.fonts.load('120px "Great Vibes"'); } catch {}
   g.textAlign = "center"; g.fillStyle = "#7a2e52";
   g.font = '120px "Great Vibes", cursive'; g.fillText("Princess English", 540, 230);
-  if (i.cat?.img) { const im = new Image(); im.src = i.cat.img; try { await im.decode(); const h = 900, w = im.width / im.height * h; g.drawImage(im, 540 - w / 2, 320, w, h); } catch {} }
+  if (i.cat?.img) { const im = new Image(); im.src = i.cat.img; try { await im.decode(); const h = i.sents ? 760 : 900, w = im.width / im.height * h; g.drawImage(im, 540 - w / 2, 320, w, h); } catch {} }
+  if (i.sents) {  // 에피소드: 캐릭터를 조금 작게, 아래에 오늘 배운 문장 3개
+    g.font = 'bold 76px "Gowun Batang", serif'; g.fillText(`${i.title1} ${i.title2}`, 540, 1300);
+    g.font = 'italic 44px "Playfair Display", Georgia, serif'; g.fillStyle = "#5b2440";
+    const wrap = (t, y) => { const w = t.split(" "); let line = "", lines = [];
+      for (const x of w) { if (g.measureText(line + x).width > 900) { lines.push(line.trim()); line = ""; } line += x + " "; }
+      lines.push(line.trim()); lines.forEach((l, k) => g.fillText(l, 540, y + k * 54)); return y + lines.length * 54 + 26; };
+    let y = 1400; i.sents.forEach(t => { y = wrap(`“${t}”`, y); });
+    g.font = '50px "Gowun Batang", serif'; g.fillStyle = "#7a2e52"; g.fillText(`🔥 ${i.streak}일 연속 · ${i.line}`, 540, Math.min(y + 30, 1790));
+    g.font = '40px "Gowun Batang", serif'; g.fillStyle = "#a0597d"; g.fillText("by 카피덕 · yug0725.github.io/copyduck", 540, 1860);
+  } else {
   g.font = 'bold 72px "Gowun Batang", serif'; g.fillText(i.title1 || `오늘의 ${i.cat?.name || ""} 공주님`, 540, 1340);
   g.fillText(i.title2 || "출석 완료 👑", 540, 1440);
   g.font = '56px "Gowun Batang", serif'; g.fillText(`🔥 ${i.streak}일 연속 · 배운 ${i.unit || "표현"} ${i.learned}개`, 540, 1580);
   g.font = 'bold 56px "Gowun Batang", serif'; g.fillStyle = "#d63384"; g.fillText(i.line || `${i.name} 지수 +${i.today}%`, 540, 1700);
   g.font = '40px "Gowun Batang", serif'; g.fillStyle = "#a0597d"; g.fillText("by 카피덕 · yug0725.github.io/copyduck", 540, 1840);
+  }
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   if (storyImage.copy) {  // 📋 이미지 복사 (스레드·카톡에 바로 붙여 넣기)
     storyImage.copy = false;
@@ -1381,6 +1457,11 @@ async function storyImage(){
 $("#cel-share").onclick = storyImage;
 $("#dim").onclick = () => $("#player-close").click();
 $("#cel-copy").onclick = () => { storyImage.copy = true; storyImage(); };
+$("#cel-link").onclick = async () => {
+  const text = `나 오늘 ${CAT ? CAT.name : ""} 말투로 영어 3문장 배웠어 👑 Princess English ${SITE_URL}`;
+  try { await navigator.clipboard.writeText(text); toast("링크를 복사했어요. 친구한테 붙여 넣어 보세요 💖"); } catch { toast(SITE_URL); }
+};
+if (NOTIFY_URL) { $("#cel-notify").href = NOTIFY_URL; $("#cel-notify").textContent = NOTIFY_LABEL; }
 $("#cel-close").onclick = () => { $("#celebrate").hidden = true; };
 
 // ───────── 🧪 베타: 첫 방문 안내 · 의견 보내기 ─────────
@@ -1390,8 +1471,11 @@ async function reportScene(code, sent){
   try { await navigator.clipboard.writeText(text); toast("장면 정보가 복사됐어요. 설문 칸에 붙여 넣어 주세요 🙏"); } catch { toast(text); }
   setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 600);
 }
-if (FEEDBACK_URL) { $("#fb").href = FEEDBACK_URL; $("#fb").hidden = false; }
-else $("#ob-fb").textContent = "곧 의견 보내기 버튼이 생겨요.";
+if (FEEDBACK_URL) $("#fb").href = FEEDBACK_URL;
+else {
+  $("#fb").onclick = e => { e.preventDefault(); toast("피드백 창구는 곧 열려요. 조금만 기다려 주세요 🙏"); };
+  $("#ob-fb").textContent = "위쪽 💌 버튼으로 알려 주세요!";
+}
 // 카테고리마다 미리 듣기: 시각 확인된 장면 중 가장 자주 쓰는 표현 하나
 function catPreview(c){
   for (const ch of c.channels)
@@ -1411,8 +1495,9 @@ function drawCats(){
       <div class="cat-body"><div class="cat-top">${c.name}${catOpen(c) ? "" : `<span class="soon-tag">곧 열려요</span>`}</div>
       <div class="cat-desc">${esc(c.desc)}</div><div class="row">${btns}</div></div></div>`;
   };
-  $("#cat-list").innerHTML = CATS.filter(c => c.main).map(card).join("")
-    + `<div class="cat-more">다른 말투도 있어요</div>` + CATS.filter(c => !c.main).map(card).join("");
+  const shown = CATS.filter(c => !(BETA && c.betaHidden));
+  $("#cat-list").innerHTML = shown.filter(c => c.main).map(card).join("")
+    + `<div class="cat-more">다른 말투도 있어요</div>` + shown.filter(c => !c.main).map(card).join("");
 }
 // 💬 캐릭터 자기소개: 말풍선(영어+한국어) + 목소리 파일이 있으면 재생 (voice/la.wav 등)
 let hiAudio = null;
