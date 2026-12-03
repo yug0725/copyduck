@@ -371,6 +371,31 @@ details.tools>summary::-webkit-details-marker{display:none}
 .saved-acts .btn{min-height:40px;padding:6px 8px;font-size:13.5px}
 .btn.ghost{background:transparent;color:#999}
 .saved-empty{text-align:center;line-height:1.9;padding:30px 10px;font-size:15px}
+.stamp-cover{border-radius:22px;padding:10px;margin:0 0 14px;
+  background:repeating-linear-gradient(0deg,rgba(255,182,210,.55) 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,rgba(255,182,210,.55) 0 10px,#fff4f8 10px 20px);
+  box-shadow:0 0 0 3px #fff,0 0 0 5px #f7b6d0}
+.stamp-page{position:relative;border-radius:14px;padding:12px 12px 14px 34px;color:#6b2a4a;font-family:"Gowun Dodum",sans-serif;
+  background:repeating-linear-gradient(transparent 0 27px,rgba(240,160,190,.3) 27px 28px),linear-gradient(180deg,#fffaf0,#ffeef5);box-shadow:inset 0 0 0 1.5px #f6c9da}
+.stamp-page::before{content:"";position:absolute;left:9px;top:16px;bottom:16px;width:16px;
+  background:radial-gradient(circle,#fff 0 4px,#f2a9c6 4.5px 6px,transparent 6.5px) 0 0/16px calc(100%/6) repeat-y}
+.stamp-page::after{content:"";position:absolute;left:27px;top:10px;bottom:10px;border-left:2px dotted #f4b4cd}
+.stamp-sub{text-align:center;font-size:13.5px;margin:-4px 0 10px;color:#9a4f74}
+.stamp-done{display:inline-block;background:#fff3c4;border:1.5px solid #f0d27a;color:#8a5a00;border-radius:999px;padding:3px 12px;font-weight:700;animation:pop .6s ease}
+.stamp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stamp-cell{background:rgba(255,255,255,.75);border:1.5px dashed #f2b3cc;border-radius:14px;padding:6px 2px;text-align:center;min-height:96px}
+.stamp-cell.on{border-style:solid;border-color:#f7a8c8;background:#fff}
+.stamp-cell.today{box-shadow:0 0 0 2px #e86ba8}
+.stamp-dow{font-size:12px;font-weight:700;color:#c44a85}
+.stamp-spot{height:44px;display:flex;align-items:center;justify-content:center}
+.stamp-emo{font-size:34px;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 4px rgba(200,80,130,.3));display:inline-block;transform:rotate(-8deg)}
+.stamp-ghost{font-size:30px;opacity:.18;filter:grayscale(1)}
+.stamp-name{font-size:11px;color:#8c4a6c;font-weight:600}
+.stamp-date{font-size:10.5px;color:#b77b98}
+.stamp-cell.bang .stamp-emo{animation:bang .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bang{0%{transform:scale(2.4) rotate(-30deg);opacity:0}60%{transform:scale(.85) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stamp-cell.bang .stamp-emo,.stamp-done{animation:none}}
+.stamp-insta{display:block;text-align:center;margin-top:10px;font-size:13px;color:#d63384}
 .ep-mini{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
 .ep-mini-thumb{position:relative;border:0;padding:0;background:none;width:120px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer}
 .ep-mini-thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
@@ -1290,6 +1315,37 @@ function savedView(){
       <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
     </div></div>`).join("");
 }
+// 📖 공주 스탬프판: 하루 3문장(에피소드) 끝낸 날마다 그 요일 칸에 스티커 쾅 (기록은 epDone 의 day 로 판단)
+const STICKERS = [  // 월~일
+  {e: "💄", n: "LA Lip"}, {e: "🎀", n: "Coquette"}, {e: "🍵", n: "Matcha"}, {e: "🍦", n: "Vanilla"},
+  {e: "🍬", n: "Candy"}, {e: "💅", n: "Sassy"}, {e: "👑", n: "Princess"},
+];
+const WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"];
+function stampDays(){ return new Set(Object.values(loadJSON("epDone", {})).map(x => x.day)); }
+function stampView(){
+  const today = dayNum(), dow = (new Date().getDay() + 6) % 7, mon = today - dow, got = stampDays();
+  const fresh = loadJSON("stampFresh", null);  // 방금 찍힌 칸은 '쾅' 애니메이션
+  const cells = STICKERS.map((st, i) => {
+    const day = mon + i, d = new Date(day * 86400e3), done = got.has(day);
+    const label = `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    return `<div class="stamp-cell${done ? " on" : ""}${day === today ? " today" : ""}${done && fresh === day ? " bang" : ""}">
+      <div class="stamp-dow">${WEEK_KO[i]}</div>
+      <div class="stamp-spot">${done ? `<span class="stamp-emo">${st.e}</span>` : `<span class="stamp-ghost">${st.e}</span>`}</div>
+      <div class="stamp-name">${done ? st.n : label}</div>
+      ${done ? `<div class="stamp-date">${label}</div>` : ""}
+    </div>`;
+  }).join("");
+  if (fresh != null) saveJSON("stampFresh", null);
+  const n = STICKERS.filter((_, i) => got.has(mon + i)).length;
+  return `<div class="stamp-cover"><div class="stamp-page">
+    <div class="diary-stickers" aria-hidden="true"><span>✨</span><span>🤍</span><span>🎀</span><span class="pearl"></span><span class="pearl"></span><span>✨</span></div>
+    <h2 class="diary-title">이번 주 공주 스탬프판</h2>
+    <div class="stamp-sub">${n === 7 ? `<span class="stamp-done">👑 이번 주 공주 완주!</span>` : `${n}/7 · 오늘 3문장 완료하면 스티커가 붙어요!`}</div>
+    <div class="stamp-grid">${cells}</div>
+    <button class="btn primary wide" data-diary="1">🎀 오늘의 훈녀 아이템 다시 보기</button>
+    <a class="stamp-insta" href="${esc(INSTA_URL)}" target="_blank" rel="noopener">📸 에켄프 인스타(@ecbp.official)에서 놓친 아이템 보기</a>
+  </div></div>`;
+}
 // 👑 시그니처 에피소드: 그 유튜버만의 말버릇(시그니처 표현)이 들어간 에피소드
 function isSignatureEp(ep){
   const ch = DATA.channels.find(c => c.channel === ep.channel);
@@ -1368,7 +1424,9 @@ function epDoneSentence(id){
   if (left < 0) {
     const sc = Object.values(st.scores || {}).filter(x => x > 0);
     const pct = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : 80;
+    const firstToday = !stampDays().has(dayNum());
     done[ep.episode_id] = {day: dayNum(), pct}; saveJSON("epDone", done);
+    if (firstToday) saveJSON("stampFresh", dayNum());
     render.draw(); epCelebrate(ep, pct);
   } else render.draw();
 }
@@ -1384,6 +1442,7 @@ function epCelebrate(ep, pct){
     <ol class="cel-sents">${ep.sentences.map(x => `<li>${hlText(x.full_sentence, x.key_chunk)}<span class="ko">${esc(x.korean)}</span></li>`).join("")}</ol>
     <div class="cel-stat"><span class="nw">🔥 <b>${streak}일 연속</b></span> · <span class="nw">배운 문장 ${sents}개</span></div>
     <div class="cel-stat"><span class="nw">${esc(region)} 공주 지수 <b>${pct}%</b> 👑</span></div>
+    <div class="cel-stat ko"><span class="nw">📖 다이어리에 오늘 스티커 <b>${STICKERS[(new Date().getDay() + 6) % 7].e}</b> 쾅!</span></div>
     <div class="ko" style="margin-top:4px">${esc(ep.tutor)}: ${esc(pick(v.praise))}</div>`;
   $("#cel-notify").hidden = !NOTIFY_URL;
   $("#celebrate").hidden = false;
@@ -1425,13 +1484,15 @@ const render = {
     const ch = DATA.channels[$("#channel").value];
     const tabs = [["today","📅 오늘"],["saved","💖 내 저장함"]];  // + 📖 다이어리(팝업)
     $("#channel").style.display = "none";
-    $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${k===this.tab?"on":""}" data-tab="${k}">${l}</button>`).join("")
-      + `<button class="tab diary-tab" data-diary="1">📖 다이어리</button>`;  // 탭이 아니라 오늘의 다이어리 팝업을 엶
+    tabs.push(["diary","📖 다이어리"]);
+    $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${k===this.tab?"on":""}${k==="diary"?" diary-tab":""}" data-tab="${k}">${l}</button>`).join("");
     let html = "", note = "";
     if (this.tab === "today") {
       html = !DATA.channels.length ? `<div class="empty">아직 분석한 유튜버가 없습니다.</div>` : epList().length ? episodeView() : todayView();
     } else if (this.tab === "saved") {
       html = savedView();
+    } else if (this.tab === "diary") {
+      html = stampView();
     } else if (this.tab === "trends") {
       const t = DATA.trends;
       if (!t) html = `<div class="empty">이번 주 트렌드 표현은 준비 중입니다.</div>`;
@@ -1451,7 +1512,7 @@ const render = {
         `<div class="empty">아직 시그니처 표현이 없습니다.<br>비교용 말뭉치가 쌓이면 나타납니다. (<code>python corpus.py build</code>)</div>`;
     }
     // 👑 카일리·클로이 화면은 공주풍 테마
-    const princess = this.tab === "today" || this.tab === "saved"
+    const princess = this.tab === "today" || this.tab === "saved" || this.tab === "diary"
       ? myChannels().every(c => PRINCESS.includes(c))
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
