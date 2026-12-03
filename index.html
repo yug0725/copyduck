@@ -313,6 +313,37 @@ details.tools>summary::-webkit-details-marker{display:none}
 .stepn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#d63384;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
 .stepn.on-thumb{position:absolute;left:6px;top:6px;margin:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #player-close{min-width:56px;min-height:40px;font-size:15px}
+#diary{position:fixed;inset:0;z-index:59;background:rgba(60,20,40,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+#diary[hidden]{display:none}
+.diary-cover{width:100%;max-width:400px;max-height:94vh;overflow:auto;border-radius:22px;padding:14px;
+  background:repeating-linear-gradient(0deg,rgba(255,182,210,.55) 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,rgba(255,182,210,.55) 0 10px,#fff4f8 10px 20px);
+  box-shadow:0 0 0 3px #fff,0 0 0 6px #f7b6d0,0 14px 40px rgba(120,30,70,.35);position:relative}
+.diary-cover::before,.diary-cover::after{content:"";position:absolute;left:10px;right:10px;height:12px;
+  background:radial-gradient(circle at 6px 0,#fff 5px,transparent 5.5px) 0 0/12px 12px repeat-x}
+.diary-cover::before{top:-6px}.diary-cover::after{bottom:-6px;transform:scaleY(-1)}
+.diary-page{position:relative;border-radius:14px;padding:20px 18px 18px 40px;color:#6b2a4a;font-family:"Gowun Dodum",sans-serif;
+  background:repeating-linear-gradient(transparent 0 27px,rgba(240,160,190,.35) 27px 28px),linear-gradient(180deg,#fffaf0,#ffeef5);
+  box-shadow:inset 0 0 0 1.5px #f6c9da}
+.diary-page::before{content:"";position:absolute;left:10px;top:18px;bottom:18px;width:16px;
+  background:radial-gradient(circle,#fff 0 4px,#f2a9c6 4.5px 6px,transparent 6.5px) 0 0/16px calc(100%/6) repeat-y}
+.diary-page::after{content:"";position:absolute;left:28px;top:12px;bottom:12px;border-left:2px dotted #f4b4cd}
+.diary-stickers{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin:-6px 0 4px}
+.diary-stickers .pearl{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f6e9ef 55%,#d9c3cf);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.diary-date{font-family:"Great Vibes",cursive;font-size:24px;text-align:right;color:#c44a85}
+.diary-title{font-family:"Gowun Dodum",sans-serif;font-size:19px;text-align:center;margin:2px 0 12px;color:#8a2d5a}
+.diary-photo{position:relative;width:72%;margin:0 auto 12px;transform:rotate(-2.5deg)}
+.diary-photo .lace{padding:10px;border-radius:14px;background:#fff;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px #f7b6d0,0 6px 14px rgba(150,50,90,.25);
+  background-image:radial-gradient(circle,#ffd5e5 2px,transparent 2.5px);background-size:10px 10px}
+.diary-photo .photo-in{aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#ffe3ef,#fff6e8);display:flex;align-items:center;justify-content:center}
+.diary-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.sticker-big{font-size:84px;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 4px 6px rgba(150,50,90,.25))}
+.diary-photo .heart{position:absolute;color:#ff6fae;font-size:26px;text-shadow:0 0 0 #fff,0 2px 0 #fff}
+.diary-photo .h1{top:-10px;right:-8px;transform:rotate(18deg)}.diary-photo .h2{bottom:-8px;left:-10px;transform:rotate(-15deg)}
+.diary-name{font-weight:700;font-size:16.5px;text-align:center;margin:6px 0 4px;color:#7a1f4d}
+.diary-note{font-family:"Gowun Dodum",sans-serif;font-size:15px;line-height:28px;margin:0 0 14px;text-align:center;color:#8c4a6c}
+.diary-note::before{content:"♡ "}.diary-note::after{content:" ♡"}
+#diary .btn.wide{margin-top:8px}
 .ep-mini{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
 .ep-mini-thumb{position:relative;border:0;padding:0;background:none;width:120px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer}
 .ep-mini-thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
@@ -407,6 +438,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <header>
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
   <button class="btn" id="cat-btn" hidden></button>
+  <button class="btn fb-btn" id="diary-btn">📖 오늘의 다이어리</button>
   <a class="btn fb-btn" id="fb" target="_blank" rel="noopener" href="#">💌 피드백·오류 신고</a>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
@@ -443,8 +475,19 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <button class="btn primary wide" id="cel-share">📸 인스타 스토리용 이미지 저장·공유</button>
   <div class="row cel-row"><button class="btn" id="cel-copy">📋 이미지 복사</button><button class="btn" id="cel-link">🔗 링크 복사</button></div>
   <a class="btn wide cel-notify" id="cel-notify" target="_blank" rel="noopener" hidden></a>
+  <button class="btn wide" id="cel-diary" style="margin-top:8px">🎀 오늘의 훈녀 아이템 열어보기</button>
   <button class="btn wide" id="cel-close" style="margin-top:8px">내일 또 만나요 💖</button>
 </div></div>
+<div id="diary" hidden><div class="diary-cover"><div class="diary-page">
+  <div class="diary-stickers" aria-hidden="true"><span>✨</span><span>🤍</span><span>🎀</span><span class="pearl"></span><span class="pearl"></span><span>✨</span></div>
+  <div class="diary-date" id="diary-date"></div>
+  <h2 class="diary-title">오늘의 훈녀 아이템 · 패션 🎀</h2>
+  <div class="diary-photo"><div class="lace"><div class="photo-in" id="diary-photo"></div></div><span class="heart h1">♥</span><span class="heart h2">♥</span></div>
+  <div class="diary-name" id="diary-name"></div>
+  <div class="diary-note" id="diary-note"></div>
+  <a class="btn primary wide" id="diary-insta" target="_blank" rel="noopener" hidden></a>
+  <button class="btn wide" id="diary-close">닫기</button>
+</div></div></div>
 <div id="toast" hidden></div>
 
 <div id="dim" aria-hidden="true"></div>
@@ -492,6 +535,17 @@ const FEEDBACK_URL = "";   // 💌 베타 피드백 구글폼 주소 (예: "http
 const NOTIFY_URL = "";     // 🔔 새 에피소드·오픈 알림 받기 (인스타 계정 또는 카카오 오픈채팅 주소) — 비어 있으면 완료 카드에 버튼 안 보임
 const NOTIFY_LABEL = "🔔 새 에피소드·오픈 알림 받기";
 const SITE_URL = "https://yug0725.github.io/copyduck/";
+
+// 📖 오늘의 훈녀 아이템 · 패션 (하루 1개 자동으로 바뀜: 날짜 % 개수)
+// 새 아이템은 아래에 한 줄씩 추가하면 돼요. img 는 사진 주소(정사각형 추천), 비워 두면 스티커 그림으로 대신 보여요.
+const INSTA_URL = "";      // 📸 에켄프 인스타 주소 (예: "https://instagram.com/...") — 비어 있으면 버튼 숨김
+const INSTA_LABEL = "📸 에켄프 인스타에서 더 보기";
+const DIARY_ITEMS = [
+  {name: "rhode 펩타이드 립 틴트", mood: "필라테스 끝나고 마차 들 때 쓱 바르는 LA걸 필수템", sticker: "💄", img: ""},
+  {name: "Emi Jay 빅 클로우 헤어클립", mood: "대충 틀어 올려도 공주 같은 비밀은 바로 이 집게핀", sticker: "🎀", img: ""},
+  {name: "Alo 크루 삭스 & 볼캡 코디", mood: "꾸안꾸 산책룩, 캡 눌러쓰고 커피 사러 가는 아침", sticker: "🧢", img: ""},
+  {name: "아이스 마차 & 애슬레저 모닝 룩", mood: "오늘의 루틴: 마차 한 잔, 레깅스, 그리고 기분 좋은 산책", sticker: "🍵", img: ""},
+];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TYPE_KO = {idiom:"관용구", phrasal_verb:"구동사", spoken_expression:"구어 표현", slang:"슬랭"};
@@ -1460,6 +1514,20 @@ async function storyImage(){
   toast("스토리용 이미지를 저장했어요 💖");
 }
 $("#cel-share").onclick = storyImage;
+// 📖 오늘의 다이어리: 들어오자마자 뜨지 않고, 눌렀을 때만 열림
+function openDiary(){
+  const it = DIARY_ITEMS[dayNum() % DIARY_ITEMS.length], d = new Date();
+  $("#diary-date").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ♡`;
+  $("#diary-photo").innerHTML = it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}">` : `<span class="sticker-big">${esc(it.sticker || "🎀")}</span>`;
+  $("#diary-name").textContent = it.name;
+  $("#diary-note").textContent = it.mood;
+  if (INSTA_URL) { $("#diary-insta").href = INSTA_URL; $("#diary-insta").textContent = INSTA_LABEL; $("#diary-insta").hidden = false; }
+  $("#diary").hidden = false;
+}
+$("#diary-btn").onclick = openDiary;
+$("#cel-diary").onclick = () => { $("#celebrate").hidden = true; openDiary(); };
+$("#diary-close").onclick = () => { $("#diary").hidden = true; };
+$("#diary").onclick = e => { if (e.target.id === "diary") $("#diary").hidden = true; };
 $("#dim").onclick = () => $("#player-close").click();
 $("#cel-copy").onclick = () => { storyImage.copy = true; storyImage(); };
 $("#cel-link").onclick = async () => {
