@@ -651,9 +651,11 @@ async function playSegment(videoId, start, end, title, keepTitle = false){
     let playing0 = 0;  // 본 영상이 목표 구간 안에서 실제로 재생되기 시작한 시각 (광고·버퍼링 시간은 안 셈)
     segWatch = setInterval(() => {
       const st = player.getPlayerState?.(), ct = player.getCurrentTime?.() || 0;
-      if (st === YT.PlayerState.PLAYING && !playing0 && ct >= start - 1.5 && ct <= end + 1) playing0 = Date.now();
-      if (playing0 && Date.now() - t0 > 400 && (ct >= end - 0.15 || st === YT.PlayerState.ENDED)) { clearInterval(segWatch); player.pauseVideo(); res(true); }
-      else if (playing0 && Date.now() - playing0 > (end - start) * 1000 + 8000) { clearInterval(segWatch); res(false); }
+      // seekTo 직후엔 이전 위치(end 부근)가 잠깐 남아 있어 바로 끝난 걸로 오인 → 시작점 근처로 실제 이동한 걸 본 뒤에만 시작으로 기록
+      if (st === YT.PlayerState.PLAYING && !playing0 && ct >= start - 1.5 && ct <= start + 2.5) playing0 = Date.now();
+      const room = (end - start) * 1000 / (slow ? 0.75 : 1) + 8000;  // 느리게(0.75배)면 그만큼 더 기다림
+      if (playing0 && Date.now() - playing0 > 500 && (ct >= end - 0.1 || st === YT.PlayerState.ENDED)) { clearInterval(segWatch); player.pauseVideo(); res(true); }
+      else if (playing0 && Date.now() - playing0 > room) { clearInterval(segWatch); res(false); }
       else if (!playing0 && Date.now() - t0 > 90000) { clearInterval(segWatch); res(false); }  // 광고가 길어도 90초까지는 기다림
     }, 100);
   });
@@ -707,7 +709,10 @@ async function playScene(videoId, startSec, title, quote = ""){
   sceneHeader(); $("#pctl").hidden = !quote; updateCtl(false);  // 들을 문장이 있는 장면만 반복 버튼
   await p;
 }
-$("#rep").onclick = () => { if ($("#rep").classList.contains("on")) { loopTok++; player?.pauseVideo?.(); updateCtl(false); } else repeatLoop(); };
+$("#rep").onclick = () => {
+  if ($("#rep").classList.contains("on")) { loopTok++; clearInterval(segWatch); segTarget = null; player?.pauseVideo?.(); updateCtl(false); }
+  else repeatLoop();
+};
 function shiftScene(d){
   shiftSeg(scene.videoId, scene.startSec, d);
   repeatLoop();
@@ -731,8 +736,8 @@ const segKey = (videoId, start) => `seg|${videoId}@${Math.round(+start || 0)}`;
 function segRange(videoId, start, text){
   // 확인된 문장 시작 시각 기준, 문장 길이만큼. 이용자가 0.5초씩 조절
   const off = loadOffsets()[segKey(videoId, start)] || 0;
-  const s0 = Math.max(0, (+start || 0) - 0.3 + off);
-  const dur = Math.min(9, Math.max(2.5, words(text || "").length * 0.38 + 1.2));
+  const s0 = Math.max(0, (+start || 0) - 0.4 + off);
+  const dur = Math.min(10, Math.max(3.0, words(text || "").length * 0.42 + 1.6));  // 문장 끝 단어가 잘리지 않게 여유
   return {start: s0, end: s0 + dur, dur, off};
 }
 function shiftSeg(videoId, start, d){
