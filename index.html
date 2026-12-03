@@ -351,6 +351,26 @@ details.tools>summary::-webkit-details-marker{display:none}
 .diary-note::before{content:"♡ "}.diary-note::after{content:" ♡"}
 #diary .btn.wide{margin-top:6px;min-height:42px}
 .tab.diary-tab{background:#fff6e8}
+.cel-card{position:relative;padding-top:16px}
+.cel-x{position:absolute;top:8px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#fff0f6;color:#b0507f;font-size:17px;cursor:pointer}
+#cel-body{text-align:center;line-height:1.7;margin:4px 0 12px}
+.cel-stat{font-size:14.5px}
+.nw{white-space:nowrap}
+.btn.cel-soft{background:#ffeaf3;border-color:#f8c6dc;color:#a0356b;margin-top:8px}
+.cel-links{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:13px}
+.cel-links .grey{color:#999;text-decoration:none}
+.cel-links a[hidden]{display:none}
+.fav-btn{position:absolute;top:10px;right:12px;z-index:2;border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;color:#e0679f;box-shadow:0 1px 4px rgba(200,80,130,.25);cursor:pointer}
+.fav-btn.small{position:static;width:32px;height:32px;font-size:16px;flex:none}
+#ep-card{position:relative}
+#ep-card .big-sent{padding-right:40px}
+.sig-badge{display:inline-block;font-size:11px;font-weight:700;background:#fff3c4;color:#8a5a00;border:1px solid #f0d27a;border-radius:999px;padding:1px 7px;vertical-align:2px}
+.saved-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.practice .row.saved-acts{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+.practice .row.saved-acts .btn.primary{grid-column:auto}
+.saved-acts .btn{min-height:40px;padding:6px 8px;font-size:13.5px}
+.btn.ghost{background:transparent;color:#999}
+.saved-empty{text-align:center;line-height:1.9;padding:30px 10px;font-size:15px}
 .ep-mini{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
 .ep-mini-thumb{position:relative;border:0;padding:0;background:none;width:120px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer}
 .ep-mini-thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
@@ -474,15 +494,15 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <p class="ko">기록은 이 휴대폰에만 저장돼요. 베타라서 어색한 점이 있을 수 있어요 — <span id="ob-fb">💌 의견으로 알려 주세요!</span></p>
   <button class="btn primary wide" id="ob-go">시작하기 🎀</button>
 </div></div>
-<div id="celebrate" hidden><div class="ob-card">
+<div id="celebrate" hidden><div class="ob-card cel-card">
+  <button class="cel-x" id="cel-close" aria-label="닫기">✕</button>
   <div class="ob-medal" id="cel-char"></div>
   <h2 id="cel-title"></h2>
-  <p id="cel-body" style="text-align:center;line-height:1.8"></p>
-  <button class="btn primary wide" id="cel-share">📸 인스타 스토리용 이미지 저장·공유</button>
-  <div class="row cel-row"><button class="btn" id="cel-copy">📋 이미지 복사</button><button class="btn" id="cel-link">🔗 링크 복사</button></div>
-  <a class="btn wide cel-notify" id="cel-notify" target="_blank" rel="noopener" hidden></a>
-  <button class="btn wide" id="cel-diary" style="margin-top:8px">🎀 오늘의 훈녀 아이템 열어보기</button>
-  <button class="btn wide" id="cel-close" style="margin-top:8px">내일 또 만나요 💖</button>
+  <div id="cel-body"></div>
+  <button class="btn primary wide" id="cel-share">📸 스토리 공유하기</button>
+  <button class="btn wide cel-soft" id="cel-diary">🎀 오늘의 훈녀 아이템 보기</button>
+  <div class="cel-links"><button class="linkish" id="cel-link">🔗 링크만 복사</button><a class="linkish" id="cel-notify" target="_blank" rel="noopener" hidden></a>
+    <button class="linkish grey" id="cel-close2">닫기</button></div>
 </div></div>
 <div id="diary" hidden><div class="diary-cover"><div class="diary-page">
   <div class="diary-stickers" aria-hidden="true"><span>✨</span><span>🤍</span><span>🎀</span><span class="pearl"></span><span class="pearl"></span><span>✨</span></div>
@@ -1177,7 +1197,7 @@ function episodeView(){
   html += `<div class="ep-mini">
       <button class="ep-mini-thumb" data-epintro="1" aria-label="하이라이트 보기"><img src="${thumb}" alt=""><span class="play">▶</span></button>
       <div class="ep-mini-txt"><div class="who">오늘의 에피소드 · ${esc(nice(ep.youtuber))}</div>
-        <div class="ep-theme-s">${esc(ep.theme)}</div>
+        <div class="ep-theme-s">${esc(ep.theme)}${isSignatureEp(ep) ? ` <span class="sig-badge">👑 시그니처</span>` : ""}</div>
         <button class="linkish" data-epintro="1">▶ 하이라이트 ${Math.round(ep.intro_clip.end_time - ep.intro_clip.start_time)}초 보기</button></div>
     </div>`;
   if (isDone) {
@@ -1197,6 +1217,7 @@ function episodeView(){
         <span class="ko">문장 ${i + 1}/${total}</span>
         <button class="btn" data-epgo="1" aria-label="다음 문장" ${i === total - 1 ? "disabled" : ""}>›</button></div>
       <div class="card sent-card${ok ? " done" : ""}" id="ep-card">
+        <button class="fav-btn${isFav(key) ? " on" : ""}" data-fav="${esc(key)}" aria-label="내 저장함에 담기">${isFav(key) ? "💖" : "♡"}</button>
         ${stepBlock({sentence: s.full_sentence, chunk: s.key_chunk, korean: s.korean, key,
           step1: `data-epplay="${i}"`, step1Label: `${nice(ep.youtuber).split(" ")[0]}의 원본 듣기`,
           tipWho: ep.tutor, tipLabel: `${ep.tutor}의 억양 꿀팁`, tip: s.tutor_tip, tutorIdx: i})}
@@ -1236,6 +1257,44 @@ function stepBlock(o){
       <button class="btn" data-say="${esc(o.sentence)}" data-rate="1">🔊 듣기</button>
       <button class="btn" data-say="${esc(o.sentence)}" data-rate="0.7">🐢 천천히</button>${o.extra || ""}</div></details>
   </div>`;
+}
+// 💖 내 저장함: 하트 누른 문장 + 완료한 문장 (이 휴대폰에만 저장)
+const isFav = k => !!loadJSON("saved", {})[k];
+function toggleFav(k){
+  const sv = loadJSON("saved", {});
+  if (sv[k]) delete sv[k]; else { sv[k] = {t: Date.now()}; const h = loadJSON("savedHide", {}); delete h[k]; saveJSON("savedHide", h); toast("내 저장함에 담았어요 💖"); }
+  saveJSON("saved", sv);
+}
+function unsave(k){
+  const sv = loadJSON("saved", {}), h = loadJSON("savedHide", {});
+  delete sv[k]; h[k] = 1; saveJSON("saved", sv); saveJSON("savedHide", h);
+}
+function savedView(){
+  const sv = loadJSON("saved", {}), learn = loadJSON("learn", {}), hide = loadJSON("savedHide", {});
+  const keys = new Map();
+  Object.entries(sv).forEach(([k, v]) => keys.set(k, v.t || 0));
+  Object.entries(learn).forEach(([k, v]) => { if (k.startsWith("ep|") && !hide[k] && !keys.has(k)) keys.set(k, (v.first || 0) * 86400e3); });
+  const list = [...keys.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => [k, epFind(k)]).filter(([, x]) => x.s);
+  if (!list.length) return `<div class="empty saved-empty">💖<br>오늘 탭에서 마음에 드는 문장에 <b>♡</b>를 눌러 보세요.<br><span class="ko">완료한 문장도 여기에 자동으로 모여요.</span></div>`;
+  return `<div class="ko" style="margin:0 2px 8px">하트 누른 문장과 완료한 문장 ${list.length}개 · 이 휴대폰에만 저장돼요</div>` + list.map(([k, {ep, s}]) => `
+    <div class="card saved-card"><div class="practice">
+      <div class="saved-top"><span class="who">${esc(ep.theme)} · ${esc(nice(ep.youtuber))}</span>
+        <button class="fav-btn small${isFav(k) ? " on" : ""}" data-fav="${esc(k)}" aria-label="하트">${isFav(k) ? "💖" : "♡"}</button></div>
+      <div class="big-sent">${hlText(s.full_sentence, s.key_chunk)}</div>
+      <div class="ko">${esc(s.korean)}</div>
+      <div class="row saved-acts">
+        <button class="btn" data-play="${esc(ep.youtube_id)}" data-start="${s.clip_start}" data-title="${esc(ep.video_title)}">🎧 다시 듣기</button>
+        <button class="btn primary" data-practice="${esc(s.full_sentence)}" data-key="${esc(k)}">🎤 따라 말하기</button>
+        <button class="btn ghost" data-unsave="${esc(k)}" aria-label="저장함에서 지우기">🗑 삭제</button>
+      </div>
+      <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
+    </div></div>`).join("");
+}
+// 👑 시그니처 에피소드: 그 유튜버만의 말버릇(시그니처 표현)이 들어간 에피소드
+function isSignatureEp(ep){
+  const ch = DATA.channels.find(c => c.channel === ep.channel);
+  const sig = (ch?.signatures || []).map(x => (x.phrase || "").toLowerCase()).filter(Boolean);
+  return ep.sentences.some(s => sig.some(p => (s.expression || "").toLowerCase() === p || (s.full_sentence || "").toLowerCase().includes(p)));
 }
 function showEpJumps(active){
   const {ep} = epToday(); if (!ep) return;
@@ -1323,7 +1382,8 @@ function epCelebrate(ep, pct){
   const v = TUTOR_VOICE[ep.tutor] || TUTOR_VOICE.Lexi;
   $("#cel-body").innerHTML = `<div class="cel-theme">${esc(ep.theme)}</div>
     <ol class="cel-sents">${ep.sentences.map(x => `<li>${hlText(x.full_sentence, x.key_chunk)}<span class="ko">${esc(x.korean)}</span></li>`).join("")}</ol>
-    <div>🔥 <b>${streak}일 연속</b> · 배운 문장 ${sents}개 · ${esc(region)} 공주 지수 <b>${pct}%</b></div>
+    <div class="cel-stat"><span class="nw">🔥 <b>${streak}일 연속</b></span> · <span class="nw">배운 문장 ${sents}개</span></div>
+    <div class="cel-stat"><span class="nw">${esc(region)} 공주 지수 <b>${pct}%</b> 👑</span></div>
     <div class="ko" style="margin-top:4px">${esc(ep.tutor)}: ${esc(pick(v.praise))}</div>`;
   $("#cel-notify").hidden = !NOTIFY_URL;
   $("#celebrate").hidden = false;
@@ -1363,14 +1423,15 @@ const render = {
   },
   draw(){
     const ch = DATA.channels[$("#channel").value];
-    const tabs = [["today","📅 오늘"],["everyday","📘 표현 사전"],["signature","⭐ 시그니처"]];
-    if (DATA.trends) tabs.push(["trends","🔥 이번 주 트렌드"]);
-    $("#channel").style.display = this.tab === "today" ? "none" : "";
+    const tabs = [["today","📅 오늘"],["saved","💖 내 저장함"]];  // + 📖 다이어리(팝업)
+    $("#channel").style.display = "none";
     $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${k===this.tab?"on":""}" data-tab="${k}">${l}</button>`).join("")
       + `<button class="tab diary-tab" data-diary="1">📖 다이어리</button>`;  // 탭이 아니라 오늘의 다이어리 팝업을 엶
     let html = "", note = "";
     if (this.tab === "today") {
       html = !DATA.channels.length ? `<div class="empty">아직 분석한 유튜버가 없습니다.</div>` : epList().length ? episodeView() : todayView();
+    } else if (this.tab === "saved") {
+      html = savedView();
     } else if (this.tab === "trends") {
       const t = DATA.trends;
       if (!t) html = `<div class="empty">이번 주 트렌드 표현은 준비 중입니다.</div>`;
@@ -1390,13 +1451,13 @@ const render = {
         `<div class="empty">아직 시그니처 표현이 없습니다.<br>비교용 말뭉치가 쌓이면 나타납니다. (<code>python corpus.py build</code>)</div>`;
     }
     // 👑 카일리·클로이 화면은 공주풍 테마
-    const princess = this.tab === "today"
+    const princess = this.tab === "today" || this.tab === "saved"
       ? myChannels().every(c => PRINCESS.includes(c))
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
     $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "") + '<span class="byline">by 카피덕</span>';
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
-    if (princess && ch && this.tab !== "today")
+    if (princess && ch && (this.tab === "everyday" || this.tab === "signature"))
       html = `<div class="hero"><div class="crown">👑</div><div class="name">${esc(chName(ch))}</div>
         <div class="sub">${esc(PRINCESS_SUB[ch.channel] || `${(CATS.find(x => x.id === ch.region) || {name: "LA 걸"}).name}처럼 말하기 ✨`)} · 영상 ${ch.videos_analyzed}개 · 표현 ${(ch.bank || ch.everyday || []).length}개</div></div>` + html;
     $("#note").textContent = note;
@@ -1438,6 +1499,8 @@ document.addEventListener("click", e => {
   else if (t.dataset.eptip) { const b = t.closest(".practice").querySelector(".tutor-bubble.tip"); b.hidden = !b.hidden; }
   else if (t.dataset.epdone) epDoneSentence(+t.dataset.epdone);
   else if (t.dataset.epgo) epGo(+t.dataset.epgo);
+  else if (t.dataset.fav) { toggleFav(t.dataset.fav); render.draw(); }
+  else if (t.dataset.unsave) { unsave(t.dataset.unsave); render.draw(); toast("저장함에서 지웠어요"); }
   else if (t.dataset.epresult) { const {ep, done} = epToday(); if (ep) epCelebrate(ep, done[ep.episode_id]?.pct || 80); }
   else if (t.dataset.epnext) { const {ep} = epToday(), list = epList(), done = loadJSON("epDone", {});
       const nx = list.find(e => !done[e.episode_id] && e.episode_id !== ep?.episode_id);
@@ -1519,7 +1582,11 @@ async function storyImage(){
     catch { toast("이 브라우저는 이미지 복사가 안 돼요. 저장으로 해 볼게요"); }
   }
   const file = new File([blob], "princess_today.png", {type: "image/png"});
-  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: "Princess English"}); return; } catch {} }
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: "Princess English"}); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try {  // 공유가 안 되는 브라우저(PC 등): 이미지 복사 → 인스타·스레드에 붙여 넣기
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    toast("스토리 이미지를 복사했어요. 인스타·스레드에 붙여 넣어 보세요 💖"); return;
+  } catch {}
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "princess_today.png"; a.click();
   toast("스토리용 이미지를 저장했어요 💖");
 }
@@ -1559,13 +1626,13 @@ $("#diary-close").onclick = () => { $("#diary").hidden = true; };
 $("#diary-insta").onclick = e => { if (!INSTA_URL) { e.preventDefault(); toast("인스타 계정은 곧 열려요 💖"); } };
 $("#diary").onclick = e => { if (e.target.id === "diary") $("#diary").hidden = true; };
 $("#dim").onclick = () => $("#player-close").click();
-$("#cel-copy").onclick = () => { storyImage.copy = true; storyImage(); };
+
 $("#cel-link").onclick = async () => {
   const text = `나 오늘 ${CAT ? CAT.name : ""} 말투로 영어 3문장 배웠어 👑 Princess English ${SITE_URL}`;
   try { await navigator.clipboard.writeText(text); toast("링크를 복사했어요. 친구한테 붙여 넣어 보세요 💖"); } catch { toast(SITE_URL); }
 };
 if (NOTIFY_URL) { $("#cel-notify").href = NOTIFY_URL; $("#cel-notify").textContent = NOTIFY_LABEL; }
-$("#cel-close").onclick = () => { $("#celebrate").hidden = true; };
+$("#cel-close").onclick = $("#cel-close2").onclick = () => { $("#celebrate").hidden = true; };
 
 // ───────── 🧪 베타: 첫 방문 안내 · 의견 보내기 ─────────
 function toast(msg){ const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
