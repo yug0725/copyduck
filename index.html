@@ -333,7 +333,7 @@ details.tools>summary::-webkit-details-marker{display:none}
 .diary-page::-webkit-scrollbar{display:none}
 #diary a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 @media (max-width:600px){
-  #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:5px;overflow:visible}
+  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
   #tabs .tab{padding:8px 6px;font-size:12.5px;white-space:nowrap;min-width:0;text-align:center}
 }
 .diary-title{font-family:"Gowun Dodum",sans-serif;font-size:18px;text-align:center;margin:0 0 8px;color:#8a2d5a}
@@ -1242,7 +1242,7 @@ function episodeView(){
         <span class="ko">문장 ${i + 1}/${total}</span>
         <button class="btn" data-epgo="1" aria-label="다음 문장" ${i === total - 1 ? "disabled" : ""}>›</button></div>
       <div class="card sent-card${ok ? " done" : ""}" id="ep-card">
-        <button class="fav-btn${isFav(key) ? " on" : ""}" data-fav="${esc(key)}" aria-label="내 저장함에 담기">${isFav(key) ? "💖" : "♡"}</button>
+        <button class="fav-btn${isFav(key) ? " on" : ""}" data-fav="${esc(key)}" aria-label="보석함에 담기">${isFav(key) ? "💖" : "♡"}</button>
         ${stepBlock({sentence: s.full_sentence, chunk: s.key_chunk, korean: s.korean, key,
           step1: `data-epplay="${i}"`, step1Label: `${nice(ep.youtuber).split(" ")[0]}의 원본 듣기`,
           tipWho: ep.tutor, tipLabel: `${ep.tutor}의 억양 꿀팁`, tip: s.tutor_tip, tutorIdx: i})}
@@ -1287,7 +1287,7 @@ function stepBlock(o){
 const isFav = k => !!loadJSON("saved", {})[k];
 function toggleFav(k){
   const sv = loadJSON("saved", {});
-  if (sv[k]) delete sv[k]; else { sv[k] = {t: Date.now()}; const h = loadJSON("savedHide", {}); delete h[k]; saveJSON("savedHide", h); toast("내 저장함에 담았어요 💖"); }
+  if (sv[k]) delete sv[k]; else { sv[k] = {t: Date.now()}; const h = loadJSON("savedHide", {}); delete h[k]; saveJSON("savedHide", h); toast("보석함에 담았어요 💎"); }
   saveJSON("saved", sv);
 }
 function unsave(k){
@@ -1300,7 +1300,7 @@ function savedView(){
   Object.entries(sv).forEach(([k, v]) => keys.set(k, v.t || 0));
   Object.entries(learn).forEach(([k, v]) => { if (k.startsWith("ep|") && !hide[k] && !keys.has(k)) keys.set(k, (v.first || 0) * 86400e3); });
   const list = [...keys.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => [k, epFind(k)]).filter(([, x]) => x.s);
-  if (!list.length) return `<div class="empty saved-empty">💖<br>오늘 탭에서 마음에 드는 문장에 <b>♡</b>를 눌러 보세요.<br><span class="ko">완료한 문장도 여기에 자동으로 모여요.</span></div>`;
+  if (!list.length) return `<div class="empty saved-empty">💖<br>오늘의 공주어에서 마음에 드는 문장에 <b>💖</b>를 눌러 보세요.<br><span class="ko">완료한 문장도 여기에 자동으로 모여요.</span></div>`;
   return `<div class="ko" style="margin:0 2px 8px">하트 누른 문장과 완료한 문장 ${list.length}개 · 이 휴대폰에만 저장돼요</div>` + list.map(([k, {ep, s}]) => `
     <div class="card saved-card"><div class="practice">
       <div class="saved-top"><span class="who">${esc(ep.theme)} · ${esc(nice(ep.youtuber))}</span>
@@ -1310,7 +1310,7 @@ function savedView(){
       <div class="row saved-acts">
         <button class="btn" data-play="${esc(ep.youtube_id)}" data-start="${s.clip_start}" data-title="${esc(ep.video_title)}">🎧 다시 듣기</button>
         <button class="btn primary" data-practice="${esc(s.full_sentence)}" data-key="${esc(k)}">🎤 따라 말하기</button>
-        <button class="btn ghost" data-unsave="${esc(k)}" aria-label="저장함에서 지우기">🗑 삭제</button>
+        <button class="btn ghost" data-unsave="${esc(k)}" aria-label="보석함에서 빼기">🗑 삭제</button>
       </div>
       <div class="result"><div class="body"></div><audio controls hidden style="margin-top:8px;width:100%"></audio></div>
     </div></div>`).join("");
@@ -1482,7 +1482,7 @@ const render = {
   },
   draw(){
     const ch = DATA.channels[$("#channel").value];
-    const tabs = [["today","📅 오늘"],["saved","💖 내 저장함"]];  // + 📖 다이어리(팝업)
+    const tabs = [["today","👑 오늘의 공주어"],["saved","💎 보석함"]];  // + 📖 다이어리(스탬프판)
     $("#channel").style.display = "none";
     tabs.push(["diary","📖 다이어리"]);
     $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${k===this.tab?"on":""}${k==="diary"?" diary-tab":""}" data-tab="${k}">${l}</button>`).join("");
@@ -1561,7 +1561,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.epdone) epDoneSentence(+t.dataset.epdone);
   else if (t.dataset.epgo) epGo(+t.dataset.epgo);
   else if (t.dataset.fav) { toggleFav(t.dataset.fav); render.draw(); }
-  else if (t.dataset.unsave) { unsave(t.dataset.unsave); render.draw(); toast("저장함에서 지웠어요"); }
+  else if (t.dataset.unsave) { unsave(t.dataset.unsave); render.draw(); toast("보석함에서 뺐어요"); }
   else if (t.dataset.epresult) { const {ep, done} = epToday(); if (ep) epCelebrate(ep, done[ep.episode_id]?.pct || 80); }
   else if (t.dataset.epnext) { const {ep} = epToday(), list = epList(), done = loadJSON("epDone", {});
       const nx = list.find(e => !done[e.episode_id] && e.episode_id !== ep?.episode_id);
