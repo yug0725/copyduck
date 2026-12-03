@@ -513,6 +513,11 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <script src="data.js"></script>
 <script src="episodes.js"></script>
 <script>
+// ═════════ ⚙️ 설정 (여기만 바꾸면 돼요) ═════════
+const FEEDBACK_URL = "";   // 💌 베타 피드백 구글폼 주소 (예: "https://forms.gle/..."). 비어 있거나 "#"이면 누를 때 '곧 열려요' 안내, 주소를 넣으면 새 탭으로 열림
+const INSTA_URL = "https://www.instagram.com/ecbp.official";  // 📸 에켄프 인스타 (다이어리 팝업 버튼)
+const FEEDBACK_OK = !!FEEDBACK_URL && FEEDBACK_URL.trim() !== "#";
+// ═════════════════════════════════════════════
 const DATA = window.APP_DATA || {channels: [], trends: null};
 // 🧪 베타: 'LA 걸' 카테고리만 보여 줌 (주소 끝에 ?all=1 을 붙이면 전체)
 const BETA = !new URLSearchParams(location.search).has("all");
@@ -537,14 +542,12 @@ const catOpen = c => c.channels.length > 0;
 let CAT = CATS.find(c => c.id === loadJSON("category", "LA") && catOpen(c)) || CATS.find(catOpen);
 if (BETA && CAT) DATA.channels = CAT.channels;
 // 베타 의견 설문 주소 (구글 설문을 만들면 여기에 넣기). 비어 있으면 의견 버튼을 숨김
-const FEEDBACK_URL = "";   // 💌 베타 피드백 구글폼 주소 (예: "https://forms.gle/...") — 비어 있으면 버튼을 눌렀을 때 '곧 열려요' 안내
 const NOTIFY_URL = "";     // 🔔 새 에피소드·오픈 알림 받기 (인스타 계정 또는 카카오 오픈채팅 주소) — 비어 있으면 완료 카드에 버튼 안 보임
 const NOTIFY_LABEL = "🔔 새 에피소드·오픈 알림 받기";
 const SITE_URL = "https://yug0725.github.io/copyduck/";
 
 // 📖 오늘의 훈녀 아이템 · 패션 (하루 1개 자동으로 바뀜: 날짜 % 개수)
 // 새 아이템은 아래에 한 줄씩 추가하면 돼요. img 는 사진 주소(정사각형 추천), 비워 두면 스티커 그림으로 대신 보여요.
-const INSTA_URL = "";      // 📸 에켄프 인스타 주소 (예: "https://instagram.com/...") — 비어 있으면 버튼을 눌렀을 때 '곧 열려요' 안내
 const INSTA_LABEL = "📸 에켄프 인스타에서 더 보기";
 const DIARY_ITEMS = [
   {name: "rhode 펩타이드 립 틴트", mood: "필라테스 끝나고 마차 들 때 쓱 바르는 LA걸 필수템", sticker: "💄", img: ""},
@@ -932,7 +935,7 @@ function othersBlock(ch, e){
 
 function everydayCard(ch, e, i, footer = "", who = ""){
   const share = ch.corpus_size ? `<span class="badge share">원어민 유튜버 ${Math.round((e.native_share||0)*100)}% 사용</span>` : "";
-  const bad = (s) => FEEDBACK_URL ? `<button class="btn bad" data-bad="${esc(s.video_id)}@${Math.round(+s.start_sec || 0)}">🙅 장면이 안 맞아요</button>` : "";
+  const bad = (s) => FEEDBACK_OK ? `<button class="btn bad" data-bad="${esc(s.video_id)}@${Math.round(+s.start_sec || 0)}">🙅 장면이 안 맞아요</button>` : "";
   const block = (s, k) => stepBlock({sentence: s.quote, chunk: chunkIn(s.quote, e), key: `${ch.channel}|${e.expression}|q${k}`,
     step1: `data-play="${esc(s.video_id)}" data-start="${s.start_sec}" data-title="${esc(s.video_title || "")}"`,
     step1Label: `${nice(chName(ch)).split(" ")[0]}의 원본 듣기`, tip: k === 0 ? e.nuance_ko : "", tipLabel: "뉘앙스 꿀팁", extra: bad(s)});
@@ -1522,9 +1525,24 @@ async function storyImage(){
 }
 $("#cel-share").onclick = storyImage;
 // 📖 오늘의 다이어리: 들어오자마자 뜨지 않고, 눌렀을 때만 열림
+// 📖 diary.json (같은 저장소) 을 읽어서 씀. 못 읽으면 아래 DIARY_ITEMS 로 대신
+let DIARY = DIARY_ITEMS.map(x => ({date: "", title: x.name, desc: x.mood, img: x.img, emoji: x.sticker}));
+fetch("diary.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => {
+  const list = Array.isArray(j) ? j : j?.items;
+  if (Array.isArray(list) && list.length) DIARY = list;
+}).catch(() => {});
+const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);  // 한국 시간 YYYY-MM-DD
+function diaryToday(){
+  const today = kstToday();
+  const hit = DIARY.find(x => x.date === today);
+  if (hit) return hit;
+  const days = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);  // KST 기준 날짜 번호
+  return DIARY[days % DIARY.length];
+}
 function openDiary(){
-  const it = DIARY_ITEMS[dayNum() % DIARY_ITEMS.length], d = new Date();
-  $("#diary-date").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ♡`;
+  const raw = diaryToday(), d = new Date(Date.now() + 9 * 3600e3);
+  const it = {name: raw.title || raw.name || "", mood: raw.desc || raw.mood || "", img: raw.img || "", sticker: raw.emoji || raw.sticker || "🎀"};
+  $("#diary-date").textContent = `${d.toISOString().slice(0, 10).replace(/-/g, ".")} ♡`;
   // 사진 주소가 있으면 사진(프레임에 꽉 차게), 없거나 못 불러오면 스티커 이모지
   const stk = `<span class="sticker-big">${esc(it.sticker || "🎀")}</span>`;
   $("#diary-photo").innerHTML = it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}">` : stk;
@@ -1556,7 +1574,7 @@ async function reportScene(code, sent){
   try { await navigator.clipboard.writeText(text); toast("장면 정보가 복사됐어요. 설문 칸에 붙여 넣어 주세요 🙏"); } catch { toast(text); }
   setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 600);
 }
-if (FEEDBACK_URL) $("#fb").href = FEEDBACK_URL;
+if (FEEDBACK_OK) { $("#fb").href = FEEDBACK_URL; $("#fb").target = "_blank"; }
 else {
   $("#fb").onclick = e => { e.preventDefault(); toast("피드백 창구는 곧 열려요. 조금만 기다려 주세요 🙏"); };
   $("#ob-fb").textContent = "위쪽 💌 버튼으로 알려 주세요!";
@@ -1623,7 +1641,7 @@ $("#cat-list").addEventListener("click", e => {
   else if (b.dataset.catpv) { const pv = catPreview(CATS.find(c => c.id === b.dataset.catpv)); if (pv) playScene(pv.sc.video_id, pv.sc.start_sec, pv.sc.video_title, pv.sc.quote); }
   else if (b.dataset.catvote) {
     const v = loadJSON("catVotes", {}); v[b.dataset.catvote] = 1; saveJSON("catVotes", v);
-    if (FEEDBACK_URL) { toast("고마워요! 설문에서 이 말투에 투표해 주세요 💌"); setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 700); }
+    if (FEEDBACK_OK) { toast("고마워요! 설문에서 이 말투에 투표해 주세요 💌"); setTimeout(() => window.open(FEEDBACK_URL, "_blank", "noopener"), 700); }
     else { b.textContent = "✅ 요청했어요"; b.disabled = true; toast("고마워요! 요청이 많은 말투부터 열게요 💌"); }
   }
 });

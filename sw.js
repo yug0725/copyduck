@@ -1,6 +1,6 @@
 // 오프라인에서도 화면이 열리게 하는 캐시. 표현 데이터(data.js)는 항상 새 것을 먼저 받아 온다.
-const CACHE = "yte-v22";
-const SHELL = ["./", "index.html", "data.js", "episodes.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "chars/la.webp", "chars/ny.webp", "chars/south.webp", "chars/gyaru.webp"];
+const CACHE = "yte-v23";
+const SHELL = ["./", "index.html", "data.js", "episodes.js", "diary.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "chars/la.webp", "chars/ny.webp", "chars/south.webp", "chars/gyaru.webp"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
