@@ -461,9 +461,14 @@ body.princess.tab-today .line{border-top-color:#E8DDD3}
 }
 @media (prefers-color-scheme: dark){ body.princess.tab-today{background:linear-gradient(180deg,#2a2420 0%,#2e2622 100%) fixed} body.princess.tab-today header{background:linear-gradient(135deg,#3a2f28 0%,#33292a 100%)} }
 /* 오늘 탭 안의 복습 영역도 라벤더로 구분 */
-body.tab-today .card.review{background:linear-gradient(180deg,#F4F0FF,#FAF8FF);border-color:#dccdf7;box-shadow:0 6px 18px rgba(155,111,224,.1)}
-body.tab-today .card.review::after{content:"💎"}
-body.tab-today h2.sec:has(+ .card.review), body.tab-today h2.sec:has(+ .empty.small){color:#8b5fd6}
+body.tab-today .card.review{background:#F7F1EA;border-color:#E5D7C8;box-shadow:0 6px 18px rgba(139,107,90,.10)}
+body.tab-today .card.review::before{background:#C7A68C}
+body.tab-today .card.review::after{content:"✦";color:#8B6B5A;font-size:18px}
+body.tab-today .card.review .who,body.tab-today .card.review .ko b{color:#8B6B5A}
+body.tab-today .card.review mark.chunk{background:linear-gradient(transparent 40%,#EADCCD 40%)}
+body.tab-today .card.review summary.btn,body.tab-today .card.review .review-btns .btn{border-color:#E5D7C8;background:#FFFBF6;color:#5C3D34}
+body.princess.tab-today .sec{color:#5C3D34}
+body.princess.tab-today .sec::after{color:#C4A48E}
 /* 📖 다이어리 탭: 핑크 빼고 베이비 블루 + 하얀 땡땡이 */
 body.princess.tab-diary{
   --accent:#4a8fd6; --accent-soft:#e3f0ff; --line:#cfe2f8; --sub:#6a8fb5; --text:#2d4766;
@@ -510,6 +515,9 @@ body.tab-diary .stamp-insta{color:#3b74b5}
 .practice-extra{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .practice-extra .btn{min-height:42px}
 .cel-next{margin-top:10px;padding:8px 12px;border-radius:12px;background:#FBF7F2;border:1px dashed #E8DDD3;font-size:13.5px;color:#5C3D34}
+.site-foot{text-align:center;padding:18px 16px calc(28px + env(safe-area-inset-bottom));font-size:12px}
+.site-foot a{color:#a8978a;text-decoration:none;border-bottom:1px dotted #cdbfb2}
+body.player-open .site-foot{padding-bottom:280px}
 /* 👑 오늘의 동기부여 한 줄 */
 .motto{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 12px;border-radius:999px;
   background:linear-gradient(90deg,#fff0f7,#fff8ec);border:1px solid #f8cfe2;color:#a3386d;font-size:13px;line-height:1.35}
@@ -608,7 +616,6 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <header>
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
   <button class="btn" id="cat-btn" hidden></button>
-  <a class="btn fb-btn" id="fb" target="_blank" rel="noopener" href="#">💌 피드백·오류 신고</a>
   <button class="btn help-btn" id="help-btn" aria-label="사용법 보기">?</button>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
@@ -619,6 +626,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <p class="note" id="note"></p>
   <div id="list"></div>
 </main>
+<footer class="site-foot"><a id="fb" target="_blank" rel="noopener" href="#">💌 피드백 · 오류 신고</a></footer>
 
 <div id="onboard" hidden><div class="ob-card" id="ob-pick">
   <div class="crown">🎀</div>
