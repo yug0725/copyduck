@@ -679,7 +679,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
 <script>
 // ═════════ ⚙️ 설정 (여기만 바꾸면 돼요) ═════════
 const FEEDBACK_URL = "";   // 💌 베타 피드백 구글폼 주소 (예: "https://forms.gle/..."). 비어 있거나 "#"이면 누를 때 '곧 열려요' 안내, 주소를 넣으면 새 탭으로 열림
-const INSTA_URL = "https://www.instagram.com/ecbp.official";  // 📸 에켄프 인스타 (다이어리 팝업 버튼)
+const INSTA_URL = "https://www.instagram.com/kwonsebi";  // 📸 에켄프 인스타 (다이어리 팝업 버튼)
 const FEEDBACK_OK = !!FEEDBACK_URL && FEEDBACK_URL.trim() !== "#";
 // ═════════════════════════════════════════════
 const DATA = window.APP_DATA || {channels: [], trends: null};
@@ -1514,7 +1514,7 @@ function stampView(){
     <div class="stamp-sub">${n === 7 ? `<span class="stamp-done">👑 이번 주 공주 완주!</span>` : `${n}/7 · 오늘 3문장 완료하면 스티커가 붙어요!`}</div>
     <div class="stamp-grid">${cells}</div>
     <button class="btn primary wide" data-diary="1">🎀 오늘의 훈녀 아이템 다시 보기</button>
-    <a class="stamp-insta" href="${esc(INSTA_URL)}" target="_blank" rel="noopener">📸 에켄프 인스타(@ecbp.official)에서 놓친 아이템 보기</a>
+    <a class="stamp-insta" href="${esc(INSTA_URL)}" target="_blank" rel="noopener">📸 에켄프 인스타(@kwonsebi)에서 놓친 아이템 보기</a>
   </div></div>`;
 }
 // 👑 시그니처 에피소드: 그 유튜버만의 말버릇(시그니처 표현)이 들어간 에피소드
@@ -1905,7 +1905,7 @@ async function reportScene(code, sent){
 }
 if (FEEDBACK_OK) { $("#fb").href = FEEDBACK_URL; $("#fb").target = "_blank"; }
 else {
-  $("#fb").onclick = e => { e.preventDefault(); toast("에켄프 인스타(@ecbp.official) DM으로 바로 알려 주세요 💌"); setTimeout(() => window.open(INSTA_URL, "_blank", "noopener"), 900); };
+  $("#fb").onclick = e => { e.preventDefault(); toast("에켄프 인스타(@kwonsebi) DM으로 바로 알려 주세요 💌"); setTimeout(() => window.open(INSTA_URL, "_blank", "noopener"), 900); };
   $("#ob-fb").textContent = "위쪽 💌 버튼으로 알려 주세요!";
 }
 // 카테고리마다 미리 듣기: 시각 확인된 장면 중 가장 자주 쓰는 표현 하나
