@@ -418,10 +418,47 @@ body.princess.tab-jewel header h1{color:#8b5fd6}
 /* 👑 오늘의 공주어: 크림치즈 바탕 + 아주 은은한 살구·핑크 하트 */
 body.princess.tab-today{
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23f7c3b0' fill-opacity='.35'%3E%E2%99%A1%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23f5b8cf' fill-opacity='.3'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23EFE5D8' fill-opacity='.9'%3E%E2%99%A1%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23EFE5D8' fill-opacity='.8'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
     linear-gradient(180deg,#FFFDF5 0%,#FCF8EC 55%,#FAF4E6 100%) fixed;
 }
-body.princess.tab-today header{background:linear-gradient(135deg,#fff7ec 0%,#fffaf2 55%,#fdf1f4 100%);border-bottom-color:#f3e3c8}
+body.princess.tab-today header{background:linear-gradient(135deg,#FFFCF4 0%,#FBF5EA 60%,#F7EFE3 100%);border-bottom-color:#E8DDD3;box-shadow:0 4px 16px rgba(92,61,52,.08)}
+/* ☕ 오늘의 공주어: 핫핑크 → 모카 브라운(에스프레소) */
+body.princess.tab-today{
+  --accent:#6B4E42; --accent-soft:#F4EDE8; --line:#E8DDD3; --text:#4a3530; --sub:#8a7065; --gold-soft:#E8DDD3;
+  --pink-grad:linear-gradient(135deg,#7D5A50 0%,#5C3D34 100%);
+  --soft-grad:linear-gradient(135deg,#FFFDF5 0%,#FAF4E6 100%);
+  --glow:0 8px 22px rgba(92,61,52,.10);
+}
+body.princess.tab-today header h1{color:#6B4E42}
+body.tab-today .tab.on,body.tab-today .chip.on{box-shadow:0 4px 14px rgba(92,61,52,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+body.tab-today .btn.primary{box-shadow:0 4px 14px rgba(92,61,52,.28)}
+body.tab-today .card::before{background:linear-gradient(90deg,#9C7B6E,#7D5A50,#5C3D34,#9C7B6E)}
+body.tab-today mark.chunk{background:linear-gradient(transparent 40%,#F4EDE8 40%);color:#5C3D34}
+body.tab-today .stepn{color:#5C3D34}
+body.tab-today .dots i{background:#E8DDD3}
+body.tab-today .dots i.done{background:#7D5A50}
+body.tab-today .dots i.on{outline-color:#7D5A50}
+body.tab-today .tutor-bubble{background:#FBF7F2;border-color:#E8DDD3}
+body.tab-today .motto{background:linear-gradient(90deg,#F4EDE8,#FBF7F0);border-color:#E8DDD3;color:#5C3D34}
+body.tab-today .ep-mini-thumb .play,body.tab-today .ep-thumb .play{background:rgba(92,61,52,.9)}
+body.tab-today .linkish,body.tab-today .stamp-insta{color:#6B4E42}
+body.tab-today .fav-btn{color:#7D5A50;box-shadow:0 1px 4px rgba(92,61,52,.22)}
+body.tab-today .tut-step{background:#FBF7F2;border-color:#E8DDD3}
+body.tab-today .btn.cel-soft{background:#F4EDE8;border-color:#E8DDD3;color:#5C3D34}
+body.tab-today .cel-x{background:#F4EDE8;color:#6B4E42}
+body.tab-today .cat.main{border-color:#d9c6b8}
+body.tab-today .cat{background:#FFFCF6}
+body.tab-today .hi-tag{color:#6B4E42}
+body.tab-today .ep-jumps .btn.on{background:#7D5A50;border-color:#7D5A50}
+body.tab-today .btn:not(.primary){background:linear-gradient(180deg,#fff,#FBF6EF)}
+body.tab-today .btn:hover{border-color:#7D5A50;box-shadow:0 2px 10px rgba(92,61,52,.14)}
+body.tab-today .stats div{background:linear-gradient(135deg,#FFFDF7,#F7F0E6)}
+body.princess.tab-today .line{border-top-color:#E8DDD3}
+@media (prefers-color-scheme: dark){
+  body.princess.tab-today{--text:#f3e8e0;--sub:#cdb7aa;--line:#5a4840;--accent:#d8b4a0;--accent-soft:#3e302a}
+  body.princess.tab-today header h1{color:#e6c9b8}
+  body.tab-today .tutor-bubble,body.tab-today .tut-step,body.tab-today .cat{background:#33282300}
+}
 @media (prefers-color-scheme: dark){ body.princess.tab-today{background:linear-gradient(180deg,#2a2420 0%,#2e2622 100%) fixed} body.princess.tab-today header{background:linear-gradient(135deg,#3a2f28 0%,#33292a 100%)} }
 /* 오늘 탭 안의 복습 영역도 라벤더로 구분 */
 body.tab-today .card.review{background:linear-gradient(180deg,#F4F0FF,#FAF8FF);border-color:#dccdf7;box-shadow:0 6px 18px rgba(155,111,224,.1)}
