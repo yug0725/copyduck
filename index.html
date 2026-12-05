@@ -711,6 +711,8 @@ const CATS = [
 const ALL_CHANNELS = DATA.channels.slice();
 CATS.forEach(c => c.channels = ALL_CHANNELS.filter(ch => ch.region === c.id));
 const catOpen = c => c.channels.length > 0;
+// 발음 테스트(test.html)에서 ?cat=LA 처럼 넘어오면 그 말투로 바로 시작 (고르기 화면 건너뜀)
+const FROM_TEST = (() => { const q = new URLSearchParams(location.search).get("cat"); const c = CATS.find(x => x.id === q && x.channels.length && !x.betaHidden); if (c) saveJSON("category", c.id); return !!c; })();
 let CAT = CATS.find(c => c.id === loadJSON("category", "LA") && catOpen(c)) || CATS.find(catOpen);
 if (BETA && CAT) DATA.channels = CAT.channels;
 // 베타 의견 설문 주소 (구글 설문을 만들면 여기에 넣기). 비어 있으면 의견 버튼을 숨김
@@ -1993,7 +1995,8 @@ function openTutorial(){
 $("#help-btn").onclick = e => { e.preventDefault(); openTutorial(); };
 refreshCatBtn();
 let _seen = false; try { _seen = !!localStorage.getItem("pe_seen_tutorial"); } catch {}
-if (BETA && CAT && (loadJSON("onboarded", 0) !== 1 || !loadJSON("category", null))) openPicker();
+if (FROM_TEST) { if (!_seen) openTutorial(); else saveJSON("onboarded", 1); history.replaceState(null, "", location.pathname); }
+else if (BETA && CAT && (loadJSON("onboarded", 0) !== 1 || !loadJSON("category", null))) openPicker();
 else if (BETA && CAT && !_seen) openTutorial();  // 예전부터 쓰던 사람도 사용법은 한 번 보여 줌
 
 // ───────── 홈 화면에 추가 (앱처럼 쓰기) ─────────

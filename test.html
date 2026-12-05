@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFDF5">
+<title>나에게 어울리는 공주 영어 발음 찾기 · Princess English</title>
+<meta name="description" content="30초 컷! LA 걸 / 뉴욕 걸 / 텍사스 공주 중 나의 영어 부캐는?">
+<meta property="og:title" content="나에게 잘 어울리는 공주 영어 발음 찾기 👑">
+<meta property="og:description" content="30초 컷 · LA 걸 / 뉴욕 걸 / 텍사스 공주 중 내 부캐는?">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#FFFDF5; --bg2:#FAF4E6; --card:#ffffff; --line:#E8DDD3; --text:#4a3530; --sub:#8a7065;
+  --mocha:#6B4E42; --mocha-grad:linear-gradient(135deg,#7D5A50 0%,#5C3D34 100%); --soft:#F4EDE8; --deep:#5C3D34;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:"Gowun Batang","Gowun Dodum",Georgia,serif;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23EFE5D8' fill-opacity='.9'%3E%E2%99%A1%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23EFE5D8' fill-opacity='.8'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
+    linear-gradient(180deg,var(--bg1) 0%,#FCF8EC 55%,var(--bg2) 100%) fixed;}
+.wrap{max-width:440px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.brand{text-align:center;font-family:"Great Vibes",cursive;font-size:26px;color:var(--mocha);margin:0}
+.brand small{display:block;font-family:"Gowun Dodum",sans-serif;font-size:11px;color:#a8978a;letter-spacing:.5px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px 18px;margin-top:14px;
+  box-shadow:0 8px 22px rgba(92,61,52,.10);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#9C7B6E,#7D5A50,#5C3D34,#9C7B6E)}
+h1{font-size:23px;line-height:1.4;text-align:center;margin:6px 0 6px;color:var(--deep)}
+.sub{text-align:center;color:var(--sub);font-size:14px;margin:0 0 16px}
+.chars{display:flex;justify-content:center;gap:4px;margin:10px 0 16px}
+.chars img{height:118px;width:auto;filter:drop-shadow(0 4px 6px rgba(92,61,52,.15))}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border-radius:999px;border:1.5px solid var(--line);
+  background:linear-gradient(180deg,#fff,#FBF6EF);color:var(--deep);font:inherit;font-size:16px;cursor:pointer;text-decoration:none;padding:10px 16px}
+.btn.primary{background:var(--mocha-grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(92,61,52,.28);font-weight:700}
+.btn + .btn{margin-top:10px}
+.btn:active{transform:scale(.98)}
+.progress{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin:14px 2px 4px}
+.progress i{display:block;height:100%;width:0;background:var(--mocha-grad);border-radius:999px;transition:width .35s ease}
+.qnum{font-size:12.5px;color:var(--sub);text-align:right;margin:0 4px}
+.q{font-size:19px;line-height:1.5;margin:4px 0 16px;color:var(--deep);font-weight:700}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;margin:0 0 10px;border-radius:16px;border:1.5px solid var(--line);
+  background:#FFFCF7;color:var(--text);font:inherit;font-size:15.5px;line-height:1.45;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.opt:hover{border-color:#C7A68C}
+.opt.picked{background:var(--soft);border-color:var(--mocha);transform:scale(.98)}
+.back{background:none;border:0;color:#a8978a;font:inherit;font-size:13px;cursor:pointer;padding:6px 0;margin-top:4px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.res-top{text-align:center}
+.res-kicker{font-size:13px;color:var(--sub);margin:0}
+.res-name{font-size:25px;margin:4px 0 2px;color:var(--deep)}
+.res-char{height:200px;width:auto;display:block;margin:6px auto 2px;filter:drop-shadow(0 6px 10px rgba(92,61,52,.18));animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.res-desc{text-align:center;font-size:15px;line-height:1.6;margin:6px 0 10px}
+.sig{text-align:center;background:var(--soft);border:1px dashed #C7A68C;border-radius:16px;padding:12px;margin:0 0 14px}
+.sig small{display:block;font-size:12px;color:var(--sub)}
+.sig b{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:21px;color:var(--deep)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mini .btn{min-height:46px;font-size:14px;margin:0}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px}
+.tags span{font-size:12px;background:#FBF7F2;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mocha)}
+.again{display:block;text-align:center;margin-top:12px;color:#a8978a;font-size:13px;background:none;border:0;font:inherit;cursor:pointer;width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#4a3530;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;z-index:9}
+.toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.res-char,.fade{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand">Princess English<small>by 카피덕</small></p>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+// ═══ 나에게 어울리는 공주 영어 발음 찾기 ═══
+const SITE = "https://yug0725.github.io/copyduck/";
+const INSTA = "@kwonsebi";
+const QS = [
+  {q: "주말 아침, 내 이상적인 모닝 루틴은?", a: [["아이스 마차 들고 산책 🍵", "LA"], ["테이크아웃 블랙커피 들고 빠른 출근길 ☕", "NY"], ["따뜻한 티에 햇살 쬐며 느긋하게 🌻", "TX"]]},
+  {q: "내가 제일 듣고 싶은 칭찬은?", a: [["“너 진짜 쿨하고 요즘 애 같다”", "LA"], ["“일도 말도 똑 부러지고 멋져”", "NY"], ["“너랑 얘기하면 기분이 너무 좋아져”", "TX"]]},
+  {q: "친구가 갑자기 약속을 취소했다면?", a: [["“어쩔 수 없지 뭐~ 나 혼자 힐링!”", "LA"], ["“오케이, 남은 시간 내 할 일 해야지”", "NY"], ["“아쉽다 ㅠㅠ 다음엔 꼭 맛있는 거 먹자!”", "TX"]]},
+  {q: "내 영어 말투 로망은?", a: [["나른하고 힙한 캘리포니아 톤", "LA"], ["빠르고 시크한 도시 여자 톤", "NY"], ["다정하고 사랑스러운 하이틴 톤", "TX"]]},
+  {q: "해외 카페에서 주문할 때 나는?", a: [["바리스타랑 가볍게 스몰톡", "LA"], ["메뉴 정해 두고 3초 만에 주문 끝", "NY"], ["웃으면서 “Thank you, sweetie!”", "TX"]]},
+  {q: "내 가방 속 필수템 하나만 고른다면?", a: [["립글로스 & 집게핀 💄", "LA"], ["선글라스 & 무선 이어폰 🕶️", "NY"], ["손거울 & 핸드크림 🧴", "TX"]]},
+];
+const RES = {
+  LA: {emoji: "🌴", name: "LA 걸 · Lexi", img: "chars/la.webp", cat: "LA", desc: "나른하고 힙한 캘리포니아 발음이 찰떡! 힘 빼고 끝을 살짝 올리는 uptalk가 네 무기야.",
+       sig: "Literally, I'm obsessed.", tags: ["#보컬프라이", "#업토크", "#말차러버"], rate: 0.92, pitch: 1.15},
+  NY: {emoji: "🗽", name: "뉴욕 걸 · Nina", img: "chars/ny.webp", cat: "NY", desc: "빠르고 시크한 뉴요커 발음이 잘 어울려! 핵심 단어에 힘 딱 주고 자신 있게 말하는 타입.",
+       sig: "Keep up, babe!", tags: ["#시크", "#빠른템포", "#도시여자"], rate: 1.12, pitch: 1.0},
+  TX: {emoji: "🌻", name: "텍사스 공주 · Daisy", img: "chars/south.webp", cat: "SOUTH", desc: "다정하고 러블리한 남부 발음이 딱이야! 모음을 살짝 늘려서 노래하듯 말하면 완벽해.",
+       sig: "Well, hey y'all!", tags: ["#다정함", "#남부억양", "#러블리"], rate: 0.85, pitch: 1.2},
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+let step = -1, picks = [];
+function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2800); }
+
+function intro(){
+  $("#app").innerHTML = `<div class="card fade">
+    <h1>나에게 잘 어울리는<br>공주 영어 발음 찾기 👑</h1>
+    <p class="sub">30초 컷 · LA 걸 / 뉴욕 걸 / 텍사스 공주 중 내 부캐는?</p>
+    <div class="chars"><img src="chars/la.webp" alt="LA 걸 Lexi"><img src="chars/ny.webp" alt="뉴욕 걸 Nina"><img src="chars/south.webp" alt="텍사스 공주 Daisy"></div>
+    <button class="btn primary" id="go">테스트 시작하기 →</button>
+  </div>`;
+  $("#go").onclick = () => { step = 0; picks = []; question(); };
+}
+function question(){
+  const q = QS[step];
+  $("#app").innerHTML = `<div class="progress"><i style="width:${step / QS.length * 100}%"></i></div>
+    <div class="qnum">${step + 1} / ${QS.length}</div>
+    <div class="card fade">
+      <div class="q">Q${step + 1}. ${esc(q.q)}</div>
+      ${q.a.map(([t, k], i) => `<button class="opt" data-k="${k}" data-i="${i}">${esc(t)}</button>`).join("")}
+      ${step > 0 ? `<button class="back" id="back">← 이전 질문</button>` : ""}
+    </div>`;
+  requestAnimationFrame(() => { const bar = $(".progress i"); if (bar) bar.style.width = `${(step + 1) / QS.length * 100}%`; });
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    b.classList.add("picked"); picks[step] = b.dataset.k;
+    setTimeout(() => { step++; step < QS.length ? question() : result(); }, 260);  // 톡 누르면 바로 다음
+  });
+  if ($("#back")) $("#back").onclick = () => { step--; question(); };
+}
+function decide(){
+  const n = {LA: 0, NY: 0, TX: 0};
+  picks.forEach(k => n[k]++);
+  const max = Math.max(...Object.values(n));
+  // 동점이면 '말투 로망'(Q4) 답을 우선, 그다음 LA > NY > TX
+  const tied = Object.keys(n).filter(k => n[k] === max);
+  return tied.length === 1 ? tied[0] : (tied.includes(picks[3]) ? picks[3] : tied[0]);
+}
+function result(){
+  const k = decide(), r = RES[k];
+  try { localStorage.setItem("pe_test_result", k); } catch {}
+  history.replaceState(null, "", `#${k.toLowerCase()}`);
+  $("#app").innerHTML = `<div class="card fade">
+    <div class="res-top"><p class="res-kicker">나의 공주 영어 부캐는…</p>
+      <h1 class="res-name">${r.emoji} ${esc(r.name)}</h1></div>
+    <img class="res-char" src="${r.img}" alt="${esc(r.name)}">
+    <p class="res-desc">${esc(r.desc)}</p>
+    <div class="tags">${r.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+    <div class="sig"><small>시그니처 한 마디</small><b>“${esc(r.sig)}”</b></div>
+    <div class="mini">
+      <button class="btn" id="say">🔊 내 발음 샘플 듣기</button>
+      <button class="btn" id="share">📸 결과 공유 / 링크 복사</button>
+    </div>
+    <a class="btn primary" href="./index.html?cat=${r.cat}">👑 내 발음으로 오늘 3문장 따라 하기 →</a>
+    <button class="again" id="again">↺ 테스트 다시 하기</button>
+  </div>`;
+  $("#say").onclick = () => sayIt(r);
+  $("#share").onclick = () => shareIt(r);
+  $("#again").onclick = () => { history.replaceState(null, "", location.pathname); intro(); };
+}
+function sayIt(r){
+  if (!("speechSynthesis" in window)) return toast("이 브라우저는 읽어 주기를 지원하지 않아요 🥲");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(r.sig);
+  u.lang = "en-US"; u.rate = r.rate; u.pitch = r.pitch;
+  const vs = speechSynthesis.getVoices().filter(v => /en[-_]US/i.test(v.lang));
+  const fem = vs.find(v => /female|samantha|zira|aria|jenny|google us english/i.test(v.name));
+  if (fem || vs[0]) u.voice = fem || vs[0];
+  speechSynthesis.speak(u);
+}
+async function shareIt(r){
+  const url = `${SITE}test.html`;
+  const text = `나의 공주 영어 부캐는 ${r.emoji} ${r.name}! “${r.sig}” 👑\n너도 30초 테스트 해 봐 → ${url}\n인스타 스토리 인증하면 ${INSTA} 태그해 줘 💖`;
+  if (navigator.share) { try { await navigator.share({title: "공주 영어 발음 테스트", text, url}); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast(`링크를 복사했어요! 스토리에 붙여 넣고 ${INSTA} 태그해 주세요 💖`); }
+  catch { toast(url); }
+}
+// 공유받은 링크로 결과를 바로 보고 싶을 때 (#la / #ny / #tx)
+const h = location.hash.replace("#", "").toUpperCase();
+if (RES[h]) { picks = Array(QS.length).fill(h); result(); } else intro();
+</script>
+</body>
+</html>
