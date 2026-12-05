@@ -396,6 +396,27 @@ details.tools>summary::-webkit-details-marker{display:none}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.stamp-cell.bang .stamp-emo,.stamp-done{animation:none}}
 .stamp-insta{display:block;text-align:center;margin-top:10px;font-size:13px;color:#d63384}
+/* 💎 보석함(복습 모드): 핑크 대신 은은한 라벤더·크림 */
+body.princess.review-mode{
+  --line:#dccdf7; --accent:#9b6fe0; --accent-soft:#efe6ff; --sub:#8a6fae;
+  --pink-grad:linear-gradient(135deg,#d9c6ff 0%,#b48cf0 50%,#f0a6d6 100%);
+  --glow:0 10px 28px rgba(155,111,224,.18);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23cdb6f5' fill-opacity='.55'%3E%E2%9C%A7%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23f2b8d8' fill-opacity='.45'%3E%E2%99%A1%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
+    linear-gradient(180deg,#F6F2FF 0%,#FBF6FF 55%,#FFF9FD 100%) fixed;
+}
+body.review-mode .saved-card{border-color:#d7c6f6;box-shadow:0 6px 18px rgba(155,111,224,.12)}
+body.review-mode .saved-card mark.chunk{background:linear-gradient(transparent 45%,#dccbff 45%)}
+body.review-mode .saved-card .fav-btn{color:#9b6fe0;box-shadow:0 1px 4px rgba(155,111,224,.3)}
+body.review-mode .review-badge{display:inline-flex}
+.review-badge{display:none;align-items:center;gap:6px;background:#efe6ff;color:#6d4bb3;border:1px solid #d7c6f6;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;margin:0 0 8px}
+@media (prefers-color-scheme: dark){
+  body.princess.review-mode{--line:#5a4a80;--accent:#c4a6ff;--accent-soft:#3a2d5c;background:linear-gradient(180deg,#221a36 0%,#2a1f3a 100%) fixed}
+}
+/* 👑 오늘의 동기부여 한 줄 */
+.motto{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 12px;border-radius:999px;
+  background:linear-gradient(90deg,#fff0f7,#fff8ec);border:1px solid #f8cfe2;color:#a3386d;font-size:13px;line-height:1.35}
+.motto b{font-weight:700;white-space:nowrap}
 .ep-mini{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
 .ep-mini-thumb{position:relative;border:0;padding:0;background:none;width:120px;flex:none;border-radius:12px;overflow:hidden;cursor:pointer}
 .ep-mini-thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
@@ -1205,6 +1226,23 @@ function epToday(){
 }
 function bankItem(ch, expr){ return (ch?.bank || []).find(e => e.expression === expr); }
 function tutorImg(){ return CAT ? `<img class="tutor-ava" src="${CAT.img}" alt="">` : ""; }
+// 👑 오늘의 동기부여 한 줄: 한국 날짜 기준으로 매일 바뀜 (문구는 여기서 추가·수정)
+const MOTTOS = [
+  "오늘 딱 3문장만 입에 붙이면, 내일은 내 영어 말투가 달라져요 ✨",
+  "완벽한 발음보다 당당한 톤! 공주처럼 말하기 👑",
+  "틀려도 괜찮아, 자신감이 제일 예쁜 억양이야 💖",
+  "하루 3분, 쌓이면 나만의 LA 바이브가 돼요 🌴",
+  "따라 말한 만큼 귀가 열려요. 오늘도 한 문장씩 🎧",
+  "영어도 메이크업처럼, 매일 조금씩 내 스타일로 💄",
+  "어제의 나보다 한 문장 더! 그게 공주의 루틴 🎀",
+  "자막 없이 알아듣는 날, 생각보다 금방 와요 🍵",
+  "입 밖으로 꺼낸 문장만 진짜 내 영어가 돼요 💬",
+  "오늘의 3문장이 내일 대화에서 반짝일 거예요 🌟",
+];
+function mottoToday(){
+  const days = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);  // 한국 시간 기준 날짜 번호
+  return MOTTOS[days % MOTTOS.length];
+}
 function episodeView(){
   const {st, ep, done} = epToday();
   if (!ep) return todayView();
@@ -1236,7 +1274,8 @@ function episodeView(){
     if (i < 0 || i >= total) i = 0;
     const s = ep.sentences[i], key = `ep|${ep.episode_id}|${s.id}`, ok = st.done[s.id] !== undefined;
     const ch = DATA.channels.find(c => c.channel === ep.channel), item = bankItem(ch, s.expression);
-    html += `<div class="deck-nav">
+    html += `<div class="motto"><b>오늘의 한마디</b><span>${esc(mottoToday())}</span></div>
+      <div class="deck-nav">
         <button class="btn" data-epgo="-1" aria-label="이전 문장" ${i === 0 ? "disabled" : ""}>‹</button>
         <span class="dots">${ep.sentences.map((x, k) => `<i class="${st.done[x.id] !== undefined ? "done" : ""}${k === i ? " on" : ""}"></i>`).join("")}</span>
         <span class="ko">문장 ${i + 1}/${total}</span>
@@ -1301,7 +1340,8 @@ function savedView(){
   Object.entries(learn).forEach(([k, v]) => { if (k.startsWith("ep|") && !hide[k] && !keys.has(k)) keys.set(k, (v.first || 0) * 86400e3); });
   const list = [...keys.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => [k, epFind(k)]).filter(([, x]) => x.s);
   if (!list.length) return `<div class="empty saved-empty">💖<br>오늘의 공주어에서 마음에 드는 문장에 <b>💖</b>를 눌러 보세요.<br><span class="ko">완료한 문장도 여기에 자동으로 모여요.</span></div>`;
-  return `<div class="ko" style="margin:0 2px 8px">하트 누른 문장과 완료한 문장 ${list.length}개 · 이 휴대폰에만 저장돼요</div>` + list.map(([k, {ep, s}]) => `
+  return `<div class="review-badge">💎 복습 모드 · ${list.length}문장</div>
+    <div class="ko" style="margin:0 2px 8px">하트 누른 문장과 완료한 문장 · 이 휴대폰에만 저장돼요</div>` + list.map(([k, {ep, s}]) => `
     <div class="card saved-card"><div class="practice">
       <div class="saved-top"><span class="who">${esc(ep.theme)} · ${esc(nice(ep.youtuber))}</span>
         <button class="fav-btn small${isFav(k) ? " on" : ""}" data-fav="${esc(k)}" aria-label="하트">${isFav(k) ? "💖" : "♡"}</button></div>
@@ -1516,6 +1556,7 @@ const render = {
       ? myChannels().every(c => PRINCESS.includes(c))
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
+    document.body.classList.toggle("review-mode", this.tab === "saved");  // 💎 보석함 = 복습 모드(라벤더)
     $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "") + '<span class="byline">by 카피덕</span>';
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
     if (princess && ch && (this.tab === "everyday" || this.tab === "signature"))
