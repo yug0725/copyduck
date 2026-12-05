@@ -403,7 +403,7 @@ body.princess.review-mode{
   --glow:0 10px 28px rgba(155,111,224,.18);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23cdb6f5' fill-opacity='.55'%3E%E2%9C%A7%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23f2b8d8' fill-opacity='.45'%3E%E2%99%A1%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
-    linear-gradient(180deg,#F6F2FF 0%,#FBF6FF 55%,#FFF9FD 100%) fixed;
+    linear-gradient(180deg,#F4F0FF 0%,#F7F4FF 55%,#FAF8FF 100%) fixed;
 }
 body.review-mode .saved-card{border-color:#d7c6f6;box-shadow:0 6px 18px rgba(155,111,224,.12)}
 body.review-mode .saved-card mark.chunk{background:linear-gradient(transparent 45%,#dccbff 45%)}
@@ -413,6 +413,51 @@ body.review-mode .review-badge{display:inline-flex}
 @media (prefers-color-scheme: dark){
   body.princess.review-mode{--line:#5a4a80;--accent:#c4a6ff;--accent-soft:#3a2d5c;background:linear-gradient(180deg,#221a36 0%,#2a1f3a 100%) fixed}
 }
+body.princess.tab-jewel header{background:linear-gradient(135deg,#ece4ff 0%,#f6f1ff 60%,#fdf9ff 100%);border-bottom-color:#e3d8fb;box-shadow:0 4px 18px rgba(155,111,224,.12)}
+body.princess.tab-jewel header h1{color:#8b5fd6}
+/* 오늘 탭 안의 복습 영역도 라벤더로 구분 */
+body.tab-today .card.review{background:linear-gradient(180deg,#F4F0FF,#FAF8FF);border-color:#dccdf7;box-shadow:0 6px 18px rgba(155,111,224,.1)}
+body.tab-today .card.review::after{content:"💎"}
+body.tab-today h2.sec:has(+ .card.review), body.tab-today h2.sec:has(+ .empty.small){color:#8b5fd6}
+/* 📖 다이어리 탭: 핑크 빼고 베이비 블루 + 하얀 땡땡이 */
+body.princess.tab-diary{
+  --accent:#4a8fd6; --accent-soft:#e3f0ff; --line:#cfe2f8; --sub:#6a8fb5; --text:#2d4766;
+  --pink-grad:linear-gradient(135deg,#9fd0ff 0%,#6eb0f0 55%,#ffd98a 100%);
+  --soft-grad:linear-gradient(135deg,#e3f1ff 0%,#f2f8ff 60%,#fffdf2 100%);
+  --glow:0 10px 28px rgba(74,143,214,.16);
+  background:radial-gradient(circle,#ffffff 0 22%,transparent 24%) 0 0/24px 24px,
+             radial-gradient(circle,#ffffff 0 22%,transparent 24%) 12px 12px/24px 24px, #EAF4FF fixed;
+}
+body.princess.tab-diary header{background:linear-gradient(135deg,#dcecff 0%,#eef6ff 60%,#fffdf2 100%);border-bottom-color:#cfe2f8;box-shadow:0 4px 18px rgba(74,143,214,.12)}
+body.princess.tab-diary header h1{color:#4a8fd6}
+body.tab-diary .stamp-cover{background:repeating-linear-gradient(0deg,rgba(150,196,240,.5) 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,rgba(150,196,240,.5) 0 10px,#f6fbff 10px 20px);box-shadow:0 0 0 3px #fff,0 0 0 5px #b9d8f6}
+body.tab-diary .stamp-page{color:#2d4766;background:repeating-linear-gradient(transparent 0 27px,rgba(150,196,240,.35) 27px 28px),linear-gradient(180deg,#FFFDF2,#fffaf0);box-shadow:inset 0 0 0 1.5px #cfe2f8}
+body.tab-diary .stamp-page::before{background:radial-gradient(circle,#fff 0 4px,#9cc8f0 4.5px 6px,transparent 6.5px) 0 0/16px calc(100%/6) repeat-y}
+body.tab-diary .stamp-page::after{border-left-color:#b9d8f6}
+body.tab-diary .diary-title{color:#3b74b5}
+body.tab-diary .stamp-sub{color:#5c83ad}
+body.tab-diary .stamp-cell{border-color:#b9d8f6}
+body.tab-diary .stamp-cell.on{border-color:#8fc0ee}
+body.tab-diary .stamp-cell.today{box-shadow:0 0 0 2px #4a8fd6}
+body.tab-diary .stamp-dow{color:#3b74b5}
+body.tab-diary .stamp-name{color:#4a6f96}
+body.tab-diary .stamp-date{color:#7e9ec2}
+body.tab-diary .stamp-insta{color:#3b74b5}
+@media (prefers-color-scheme: dark){
+  body.princess.tab-diary{--line:#3d5a80;--text:#e8f2ff;--sub:#a9c6e8;background:radial-gradient(circle,rgba(255,255,255,.08) 0 22%,transparent 24%) 0 0/24px 24px,#1c2a3d fixed}
+}
+/* 사용법 3단계 */
+.ob-lead{text-align:center;margin:0 0 10px;font-size:14.5px}
+#ob-intro .char-wrap.big img{height:118px}
+#ob-intro .char-wrap .m-sc{display:none}
+#ob-intro h2{margin:2px 0}
+.tut{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.tut-step{display:flex;align-items:center;gap:10px;background:#fff6fa;border:1.5px solid #f8cfe2;border-radius:16px;padding:10px 12px}
+.tut-n{width:22px;height:22px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tut-emo{font-size:26px;flex:none}
+.tut-step b{display:block;font-size:14.5px}
+.tut-step span:not(.tut-n):not(.tut-emo){font-size:12.5px;opacity:.8}
+.help-btn{width:34px;height:34px;padding:0;border-radius:50%;font-weight:700;font-size:15px;flex:none}
 /* 👑 오늘의 동기부여 한 줄 */
 .motto{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 12px;border-radius:999px;
   background:linear-gradient(90deg,#fff0f7,#fff8ec);border:1px solid #f8cfe2;color:#a3386d;font-size:13px;line-height:1.35}
@@ -512,6 +557,7 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <h1 id="app-title">🎧 유튜버 영어 표현</h1>
   <button class="btn" id="cat-btn" hidden></button>
   <a class="btn fb-btn" id="fb" target="_blank" rel="noopener" href="#">💌 피드백·오류 신고</a>
+  <button class="btn help-btn" id="help-btn" aria-label="사용법 보기">?</button>
   <select id="channel" aria-label="유튜버 선택"></select>
 </header>
 <main>
@@ -530,15 +576,14 @@ mark.chunk{background:linear-gradient(transparent 45%,#ffb3d4 45%);color:inherit
   <div class="ob-medal" id="ob-char"></div>
   <h2>Princess English <span class="beta">베타</span></h2>
   <div class="byline" style="text-align:center;margin:-6px 0 8px">by 카피덕 CopyDuck</div>
-  <p><span id="ob-cat">LA 걸</span>들이 <b>실제로 쓰는 영어</b>를 매일 5개씩 알려 드려요.</p>
-  <ol>
-    <li><b>💗 장면 보기</b> 그 표현이 나오는 실제 장면 10초</li>
-    <li><b>💋 쉐도잉</b> 원본 → 내 목소리 번갈아 듣기</li>
-    <li><b>🎤 따라 말하기</b> 발음이 얼마나 비슷한지 점수</li>
-    <li><b>💫 복습</b> 내일·3일·일주일 뒤에 다시 물어봐요</li>
-  </ol>
-  <p class="ko">기록은 이 휴대폰에만 저장돼요. 베타라서 어색한 점이 있을 수 있어요 — <span id="ob-fb">💌 의견으로 알려 주세요!</span></p>
-  <button class="btn primary wide" id="ob-go">시작하기 🎀</button>
+  <p class="ob-lead"><span id="ob-cat">LA 걸</span>들이 실제로 쓰는 영어, 하루 3문장이면 돼요 💅</p>
+  <div class="tut">
+    <div class="tut-step"><span class="tut-n">1</span><span class="tut-emo">🎧</span><div><b>원본 영상으로 진짜 억양 듣기</b><span>유튜버가 그 문장을 말하는 장면만 쏙</span></div></div>
+    <div class="tut-step"><span class="tut-n">2</span><span class="tut-emo">🎤</span><div><b>내 목소리로 따라 말하고 공주 지수 받기</b><span>튜터가 억양 꿀팁으로 코칭해 줘요</span></div></div>
+    <div class="tut-step"><span class="tut-n">3</span><span class="tut-emo">💎</span><div><b>마음에 든 문장은 보석함에 저장</b><span>매일 끝내면 다이어리에 스티커, 7일 모으기</span></div></div>
+  </div>
+  <p class="ko" style="text-align:center">기록은 이 휴대폰에만 저장돼요 · <span id="ob-fb">어색한 점은 💌로 알려 주세요!</span></p>
+  <button class="btn primary wide" id="ob-go">바로 시작하기 👑</button>
 </div></div>
 <div id="celebrate" hidden><div class="ob-card cel-card">
   <button class="cel-x" id="cel-close" aria-label="닫기">✕</button>
@@ -1557,6 +1602,9 @@ const render = {
       : this.tab !== "trends" && !!ch && PRINCESS.includes(ch.channel);
     document.body.classList.toggle("princess", princess);
     document.body.classList.toggle("review-mode", this.tab === "saved");  // 💎 보석함 = 복습 모드(라벤더)
+    document.body.classList.toggle("tab-today", this.tab === "today");
+    document.body.classList.toggle("tab-jewel", this.tab === "saved");
+    document.body.classList.toggle("tab-diary", this.tab === "diary");
     $("#app-title").innerHTML = (princess ? "Princess English" : "🎧 유튜버 영어 표현") + (BETA ? ' <span class="beta">베타</span>' : "") + '<span class="byline">by 카피덕</span>';
     document.querySelector('meta[name="theme-color"]').content = princess ? "#ffd1e3" : "#2f6fec";
     if (princess && ch && (this.tab === "everyday" || this.tab === "signature"))
@@ -1793,7 +1841,8 @@ function chooseCat(id){
   if (changed) { try { localStorage.removeItem("myChannels"); } catch {} }
   $("#player-close").click();
   refreshCatBtn(); render.draw();
-  if (loadJSON("onboarded", 0) !== 1) { $("#ob-cat").textContent = c.name; $("#ob-char").innerHTML = medal(c, "big"); $("#ob-pick").hidden = true; $("#ob-intro").hidden = false; }
+  let seenTut = false; try { seenTut = !!localStorage.getItem("pe_seen_tutorial"); } catch {}
+  if (loadJSON("onboarded", 0) !== 1 || !seenTut) { $("#ob-cat").textContent = c.name; $("#ob-char").innerHTML = medal(c, "big"); $("#ob-pick").hidden = true; $("#ob-intro").hidden = false; }
   else $("#onboard").hidden = true;
 }
 // 공주풍 엠블럼: 금색 테두리 + 카테고리 색 + 필기체 글자
@@ -1815,9 +1864,17 @@ $("#cat-list").addEventListener("click", e => {
   }
 });
 $("#cat-btn").onclick = openPicker;
-$("#ob-go").onclick = () => { saveJSON("onboarded", 1); $("#onboard").hidden = true; };
+$("#ob-go").onclick = () => { saveJSON("onboarded", 1); try { localStorage.setItem("pe_seen_tutorial", "1"); } catch {} $("#onboard").hidden = true; };
+// [?] 사용법 다시 보기
+function openTutorial(){
+  if (CAT) { $("#ob-cat").textContent = CAT.name; $("#ob-char").innerHTML = medal(CAT, "big"); }
+  $("#ob-pick").hidden = true; $("#ob-intro").hidden = false; $("#onboard").hidden = false;
+}
+$("#help-btn").onclick = openTutorial;
 refreshCatBtn();
+let _seen = false; try { _seen = !!localStorage.getItem("pe_seen_tutorial"); } catch {}
 if (BETA && CAT && (loadJSON("onboarded", 0) !== 1 || !loadJSON("category", null))) openPicker();
+else if (BETA && CAT && !_seen) openTutorial();  // 예전부터 쓰던 사람도 사용법은 한 번 보여 줌
 
 // ───────── 홈 화면에 추가 (앱처럼 쓰기) ─────────
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
