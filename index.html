@@ -415,6 +415,14 @@ body.review-mode .review-badge{display:inline-flex}
 }
 body.princess.tab-jewel header{background:linear-gradient(135deg,#ece4ff 0%,#f6f1ff 60%,#fdf9ff 100%);border-bottom-color:#e3d8fb;box-shadow:0 4px 18px rgba(155,111,224,.12)}
 body.princess.tab-jewel header h1{color:#8b5fd6}
+/* 👑 오늘의 공주어: 크림치즈 바탕 + 아주 은은한 살구·핑크 하트 */
+body.princess.tab-today{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext x='8' y='22' font-size='12' fill='%23f7c3b0' fill-opacity='.35'%3E%E2%99%A1%3C/text%3E%3Ctext x='40' y='52' font-size='10' fill='%23f5b8cf' fill-opacity='.3'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E") 0 0/64px 64px,
+    linear-gradient(180deg,#FFFDF5 0%,#FCF8EC 55%,#FAF4E6 100%) fixed;
+}
+body.princess.tab-today header{background:linear-gradient(135deg,#fff7ec 0%,#fffaf2 55%,#fdf1f4 100%);border-bottom-color:#f3e3c8}
+@media (prefers-color-scheme: dark){ body.princess.tab-today{background:linear-gradient(180deg,#2a2420 0%,#2e2622 100%) fixed} body.princess.tab-today header{background:linear-gradient(135deg,#3a2f28 0%,#33292a 100%)} }
 /* 오늘 탭 안의 복습 영역도 라벤더로 구분 */
 body.tab-today .card.review{background:linear-gradient(180deg,#F4F0FF,#FAF8FF);border-color:#dccdf7;box-shadow:0 6px 18px rgba(155,111,224,.1)}
 body.tab-today .card.review::after{content:"💎"}
@@ -425,8 +433,9 @@ body.princess.tab-diary{
   --pink-grad:linear-gradient(135deg,#9fd0ff 0%,#6eb0f0 55%,#ffd98a 100%);
   --soft-grad:linear-gradient(135deg,#e3f1ff 0%,#f2f8ff 60%,#fffdf2 100%);
   --glow:0 10px 28px rgba(74,143,214,.16);
-  background:radial-gradient(circle,#ffffff 0 22%,transparent 24%) 0 0/24px 24px,
-             radial-gradient(circle,#ffffff 0 22%,transparent 24%) 12px 12px/24px 24px, #EAF4FF fixed;
+  /* 하얀 땡땡이: 64px 간격으로 띄엄띄엄, 지그재그 */
+  background:radial-gradient(circle at center,#ffffff 0 5px,transparent 5.5px) 0 0/68px 68px,
+             radial-gradient(circle at center,#ffffff 0 5px,transparent 5.5px) 34px 34px/68px 68px, #EAF4FF fixed;
 }
 body.princess.tab-diary header{background:linear-gradient(135deg,#dcecff 0%,#eef6ff 60%,#fffdf2 100%);border-bottom-color:#cfe2f8;box-shadow:0 4px 18px rgba(74,143,214,.12)}
 body.princess.tab-diary header h1{color:#4a8fd6}
